@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Void Trader changelog</title>
+<meta name="description" content="A free, open-source space trading game in the spirit of Elite, built from Endless Sky. Play in your browser or on Android.">
+<meta name="theme-color" content="#070a12">
+<meta property="og:title" content="Void Trader changelog">
+<meta property="og:description" content="A free, open-source space trading game in the spirit of Elite, built from Endless Sky. Play in your browser or on Android.">
+<meta property="og:image" content="https://lionblaze55.github.io/void-trader/assets/shots/desk-system.webp">
+<link rel="icon" href="assets/icon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Chakra+Petch:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="index.html"><img src="assets/icon.png" alt="" width="30" height="30"><span>Void Trader</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="play/">Play</a>
+      <a href="wiki/index.html">Wiki</a>
+      <a href="changelog.html" aria-current="page">Changelog</a>
+      <a href="download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/void-trader" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="wrap narrow prose-page"><div class="prose"><h1 id="changelog">Changelog<a class="headerlink" href="#changelog" title="Permanent link">#</a></h1>
+<h2 id="1120">1.12.0<a class="headerlink" href="#1120" title="Permanent link">#</a></h2>
+<ul>
+<li>The source is on GitHub now: lionblaze55/void-trader. The repository was rebuilt from the 1.11.4 release, with art credits for every image in <code>ASSET-CREDITS.csv</code>.</li>
+<li>New in-game updater under Menu › Settings › Updates. It checks GitHub for a new release when the game starts (at most twice a day, and you can turn it off), shows what changed, and in the Android app downloads and installs the update for you. The web version doesn't need it.</li>
+<li>Links in the Android app (credits, GitHub) open in your browser instead of replacing the game.</li>
+<li>Website with a wiki, and the game itself is playable in the browser at https://lionblaze55.github.io/void-trader/play/.</li>
+<li>The Android app is signed with a new key. If you have 1.11.4 installed, export your save, uninstall it, install 1.12.0 and import the save. Future updates install over the top.</li>
+<li>Images are stored as WebP, which makes the download smaller.</li>
+</ul>
+<h2 id="1114">1.11.4<a class="headerlink" href="#1114" title="Permanent link">#</a></h2>
+<ul>
+<li>First Android app: the game in a full-screen WebView. Back closes dialogs, Export save opens the share sheet, Import save opens the file picker, and the game saves when you switch away.</li>
+</ul>
+<h2 id="1113">1.11.3<a class="headerlink" href="#1113" title="Permanent link">#</a></h2>
+<ul>
+<li>Contract time estimates now count the flying inside each system, not just the jumps, so "reachable" really means reachable. Deadlines are generated from the same numbers.</li>
+</ul>
+<h2 id="1112">1.11.2<a class="headerlink" href="#1112" title="Permanent link">#</a></h2>
+<ul>
+<li>The code was sorted into numbered sections by topic and documented throughout. No gameplay changes.</li>
+</ul>
+<h2 id="1111">1.11.1<a class="headerlink" href="#1111" title="Permanent link">#</a></h2>
+<ul>
+<li>Fixed a money loop: goods bought in a port now sell back there at a wide spread.</li>
+<li>Underworld pay trimmed, and runs to lawless ports pay less since there's no customs risk.</li>
+</ul>
+<h2 id="1110">1.11.0<a class="headerlink" href="#1110" title="Permanent link">#</a></h2>
+<ul>
+<li>Underworld: ports with a black market have a fixer offering smuggling runs, drops, heists and big runs. They raise your pirate standing, but customs can catch you, and every job adds heat.</li>
+</ul>
+<h2 id="110x">1.10.x<a class="headerlink" href="#110x" title="Permanent link">#</a></h2>
+<ul>
+<li>Standing became its own tab, with four tiers per faction (Associate, Trusted, Ally, Exalted) and rewards to claim: money, faction hulls, unique weapons and a flagship. Faction agents offer special contracts.</li>
+<li>36 new faction variant ships and 13 unique faction weapons.</li>
+<li>Ships turn to face the way they're flying.</li>
+<li>The news wire was removed.</li>
+</ul>
+<h2 id="19x">1.9.x<a class="headerlink" href="#19x" title="Permanent link">#</a></h2>
+<ul>
+<li>Port services gathered into one group: Market, Outfitter, Shipyard, Dealers and Bar.</li>
+<li>Job offers show whether you can make the deadline.</li>
+<li>Jettison cargo from the Ship tab, and move cargo to and from captured ships.</li>
+<li>Sell-all buttons, scanner entries you can click to fly to, engineering part upgrades, and talking pirates down with Diplomacy.</li>
+<li>Double-click anything on the grid to go there, land, jump or hail.</li>
+</ul></div></section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Void Trader is free software under the <a href="https://github.com/lionblaze55/void-trader/blob/main/LICENSE">GPL-3.0</a>. The galaxy, ships and art come from <a href="https://github.com/endless-sky/endless-sky">Endless Sky</a>, with commodity text from <a href="https://github.com/naev/naev">Naev</a>; see the <a href="https://github.com/lionblaze55/void-trader/blob/main/CREDITS.md">credits</a>. Not affiliated with Elite or Frontier.</p>
+    <p class="foot-links"><a href="https://github.com/lionblaze55/void-trader">Source</a> <a href="https://github.com/lionblaze55/void-trader/issues">Report a bug</a> <a href="privacy.html">Privacy</a> <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

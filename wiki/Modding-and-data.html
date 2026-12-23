@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modding and data, Void Trader wiki</title>
+<meta name="description" content="A free, open-source space trading game in the spirit of Elite, built from Endless Sky. Play in your browser or on Android.">
+<meta name="theme-color" content="#070a12">
+<meta property="og:title" content="Modding and data, Void Trader wiki">
+<meta property="og:description" content="A free, open-source space trading game in the spirit of Elite, built from Endless Sky. Play in your browser or on Android.">
+<meta property="og:image" content="https://lionblaze55.github.io/void-trader/assets/shots/desk-system.webp">
+<link rel="icon" href="../assets/icon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Chakra+Petch:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="30" height="30"><span>Void Trader</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../play/">Play</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/void-trader" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="How-to-play.html">How to play</a>
+<a href="Saves-and-updates.html">Saves and updates</a>
+<a href="Modding-and-data.html" aria-current="page">Modding and data</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-releasing.html">Building and releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="modding-and-data">Modding and data<a class="headerlink" href="#modding-and-data" title="Permanent link">#</a></h1>
+<p>Everything is plain JavaScript loaded by <code>index.html</code>, so you can change the game with a text
+editor and a browser refresh.</p>
+<h2 id="where-things-live">Where things live<a class="headerlink" href="#where-things-live" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What's in it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/game.js</code></td>
+<td>The world: commodities and their price ranges, ships, outfits, planets, wild worlds and the systems with their grids. Built from Endless Sky and Naev data.</td>
+</tr>
+<tr>
+<td><code>data/content.js</code></td>
+<td>Hand-written content: skills, captain paths, starter ships, factions and how they feel about each other, ship parts, bar characters and dialogue, crew roles, gear, chemicals, crafting, faction tiers and rewards, faction ships and weapons, agent jobs.</td>
+</tr>
+<tr>
+<td><code>data/sfx.js</code></td>
+<td>Sound effects as embedded MP3 clips.</td>
+</tr>
+<tr>
+<td><code>data/music.js</code></td>
+<td>Optional music tracks (empty by default).</td>
+</tr>
+<tr>
+<td><code>img/</code></td>
+<td>Ship thumbnails (<code>ship/</code>), planet and star sprites (<code>sp/</code>) and planet landscapes (<code>land/</code>), as WebP.</td>
+</tr>
+<tr>
+<td><code>game.js</code></td>
+<td>The game itself. The tuning constants are at the top in section 1.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-changes">Common changes<a class="headerlink" href="#common-changes" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>Balance:</strong> section 1 of <code>game.js</code> holds the tuning knobs, each with a comment saying what
+  raising or lowering it does (fuel per jump, price spread, encounter rates and so on).</li>
+<li><strong>New ship parts or gear:</strong> add entries to <code>PARTS</code> or the gear tables in <code>data/content.js</code>,
+  following the documented shape at the top of each table.</li>
+<li><strong>Factions:</strong> <code>FACTIONS</code> and <code>REL_PAIRS</code> in <code>data/content.js</code>.</li>
+<li><strong>Music:</strong> list your files in <code>data/music.js</code>, for example
+  <code>window.MUSIC_TRACKS = [{ file: 'music/cruise.ogg', title: 'Cruise', mood: 'space' }];</code>.
+  Moods are menu, space, port and battle; a track without a mood plays anywhere.</li>
+</ul>
+<p>Saves store the full state, so changes to data tables are safest for new careers. When a save is
+loaded, <code>sanitizeSave()</code> in <code>game.js</code> checks every field, so a save that refers to something you
+renamed or removed is repaired or refused rather than breaking the game.</p>
+<p>After changing anything, rebuild the single file (see <a href="Building-and-releasing.html">Building and releasing</a>)
+if you want it in the APK or the release download.</p>
+    <p class="edit"><a href="https://github.com/lionblaze55/void-trader/edit/main/docs/Modding-and-data.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Void Trader is free software under the <a href="https://github.com/lionblaze55/void-trader/blob/main/LICENSE">GPL-3.0</a>. The galaxy, ships and art come from <a href="https://github.com/endless-sky/endless-sky">Endless Sky</a>, with commodity text from <a href="https://github.com/naev/naev">Naev</a>; see the <a href="https://github.com/lionblaze55/void-trader/blob/main/CREDITS.md">credits</a>. Not affiliated with Elite or Frontier.</p>
+    <p class="foot-links"><a href="https://github.com/lionblaze55/void-trader">Source</a> <a href="https://github.com/lionblaze55/void-trader/issues">Report a bug</a> <a href="../privacy.html">Privacy</a> <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

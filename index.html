@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Void Trader, a space trading game</title>
+<meta name="description" content="A free, open-source space trading game in the spirit of Elite, built from Endless Sky. Play in your browser or on Android.">
+<meta name="theme-color" content="#070a12">
+<meta property="og:title" content="Void Trader, a space trading game">
+<meta property="og:description" content="A free, open-source space trading game in the spirit of Elite, built from Endless Sky. Play in your browser or on Android.">
+<meta property="og:image" content="https://lionblaze55.github.io/void-trader/assets/shots/desk-system.webp">
+<link rel="icon" href="assets/icon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Chakra+Petch:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="index.html"><img src="assets/icon.png" alt="" width="30" height="30"><span>Void Trader</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="play/">Play</a>
+      <a href="wiki/index.html">Wiki</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/void-trader" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+  <canvas id="chart" class="chart" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <h1 id="hero-title">Void Trader</h1>
+      <p class="lede">A space trading game in the spirit of Elite. Buy low, jump, sell high, take
+        contracts, dodge pirates or become one, and build a hauler into a fleet. Played turn by turn
+        on a grid, across more than three hundred systems from Endless Sky.</p>
+      <div class="cta">
+        <a class="btn primary" href="play/">Play in your browser</a>
+        <a class="btn" href="https://github.com/lionblaze55/void-trader/releases/download/v1.12.0/void-trader-1.12.0.apk" data-latest-apk>Get the Android app</a>
+      </div>
+      <p class="meta">Version <span data-latest-version>1.12.0</span>, released December 23, 2026. Free and open source, no account, saves on your device.</p>
+      <p class="route" id="route" hidden></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section" aria-labelledby="shots-title">
+  <h2 id="shots-title">Screenshots</h2>
+  <figure class="screen">
+    <img src="assets/shots/desk-system.webp" alt="The local system view: the Sol system on a grid with Earth, Luna and Jupiter, and a side panel listing worlds, ships in range and jump points" width="1440" height="900">
+  </figure>
+  <div class="screen-row">
+    <figure class="screen"><img src="assets/shots/desk-market.webp" alt="The market at Earth, with commodity prices and buy and sell buttons" width="1440" height="900" loading="lazy"><figcaption>The market at Earth</figcaption></figure>
+    <figure class="screen"><img src="assets/shots/desk-battle.webp" alt="A tactical battle against a pirate, with range bands, shields, hull and aim targets" width="1440" height="900" loading="lazy"><figcaption>A pirate closes in</figcaption></figure>
+    <figure class="screen"><img src="assets/shots/desk-galaxy.webp" alt="The galaxy map around Sol with hyperspace lanes and last-known prices" width="1440" height="900" loading="lazy"><figcaption>The galaxy map</figcaption></figure>
+  </div>
+  <p class="muted">The same game on a phone:</p>
+  <div class="phones" tabindex="0" aria-label="Phone screenshots, scrolls sideways">
+    <figure><img src="assets/shots/phone-system.webp" alt="Phone layout of the local system" width="540" height="1169" loading="lazy"><figcaption>Flying in Sol</figcaption></figure>
+    <figure><img src="assets/shots/phone-bar.webp" alt="Phone layout of the spaceport bar with a bounty contract" width="540" height="1169" loading="lazy"><figcaption>Contracts at the bar</figcaption></figure>
+    <figure><img src="assets/shots/phone-battle.webp" alt="Phone layout of a battle" width="540" height="1169" loading="lazy"><figcaption>Battle</figcaption></figure>
+    <figure><img src="assets/shots/phone-deck.webp" alt="Phone layout of the ship deck with power and crew" width="540" height="1169" loading="lazy"><figcaption>The deck</figcaption></figure>
+    <figure><img src="assets/shots/phone-market.webp" alt="Phone layout of the market" width="540" height="1169" loading="lazy"><figcaption>Trading</figcaption></figure>
+    <figure><img src="assets/shots/phone-galaxy.webp" alt="Phone layout of the galaxy map" width="540" height="1169" loading="lazy"><figcaption>The galaxy</figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap section" aria-labelledby="features-title">
+  <h2 id="features-title">Features</h2>
+  <dl class="manifest">
+    <div><dt>Trade</dt><dd>Ten commodities whose prices move with supply, your trades and your standing. Every port has a market, and the galaxy map remembers what things cost where.</dd></div>
+    <div><dt>Contracts</dt><dd>Cargo runs, passengers, surveys and bounties from the patrons at each bar. Every offer tells you whether your ship can make the deadline.</dd></div>
+    <div><dt>Tactical battles</dt><dd>Range bands from Contact to Extreme. Aim at hull, weapons, engines or crew, disable with ion fire, ram, board, pay off pirates or talk them down.</dd></div>
+    <div><dt>Ship and crew</dt><dd>A deck plan of your ship with stations to man, power to route and breaches to patch. Crew draw wages, need feeding and can mutiny.</dd></div>
+    <div><dt>Fourteen powers</dt><dd>Factions with friends and enemies. Rise through four tiers with each for faction ships, unique weapons and agent contracts.</dd></div>
+    <div><dt>The underworld</dt><dd>Smuggling runs and heists from fixers at black markets. Good money and pirate standing, if customs doesn't catch you.</dd></div>
+    <div><dt>Exploration</dt><dd>Board derelicts room by room on limited air, survey barren worlds, chase anomalies, and bury credits where only you can find them.</dd></div>
+    <div><dt>Plays anywhere</dt><dd>One HTML file that runs in any browser and works offline, plus an Android app that updates itself. The layout fits phones and desktops.</dd></div>
+  </dl>
+</section>
+
+<section class="wrap section narrow" aria-labelledby="install-title">
+  <h2 id="install-title">Install</h2>
+  <table class="ways">
+    <thead><tr><th scope="col">Where</th><th scope="col">How</th><th scope="col">Updates</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="play/">Browser</a></th><td>Open the page and play. Your career saves in that browser.</td><td>Always the newest version</td></tr>
+      <tr><th scope="row"><a href="https://github.com/lionblaze55/void-trader/releases/download/v1.12.0/void-trader-1.12.0.apk" data-latest-apk>Android</a></th><td>Download the APK on your phone and open it. Android 5.0 or newer.</td><td>From Settings, in a tap</td></tr>
+      <tr><th scope="row"><a href="https://github.com/lionblaze55/void-trader/releases/download/v1.12.0/void-trader-1.12.0.html" data-latest-html>Offline file</a></th><td>Download one HTML file and open it in any browser, no internet needed.</td><td>Settings links to new versions</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">Careers move between all three with Export save and Import save. More in <a href="wiki/Getting-started.html">Getting started</a>.</p>
+</section>
+
+<section class="wrap section narrow" aria-labelledby="credits-title">
+  <h2 id="credits-title">Credits</h2>
+  <p>Void Trader stands on the work of two free space games. The galaxy, governments, ships,
+    outfits, planet art and sound effects come from <a href="https://github.com/endless-sky/endless-sky">Endless Sky</a>
+    by Michael Zahniser and contributors; commodity descriptions come from <a href="https://github.com/naev/naev">Naev</a>.
+    Every image's author and license is listed in <a href="https://github.com/lionblaze55/void-trader/blob/main/ASSET-CREDITS.csv">ASSET-CREDITS.csv</a>.</p>
+</section>
+
+<section class="wrap section narrow" aria-labelledby="support-title">
+  <h2 id="support-title">Support</h2>
+  <div class="support">
+    <p>Void Trader is free. If you enjoy it, you can buy me a coffee.</p>
+    <a class="btn" href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a>
+  </div>
+  <p class="muted">Found a bug or have an idea? <a href="https://github.com/lionblaze55/void-trader/issues">Open an issue on GitHub</a>.</p>
+</section>
+
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Void Trader is free software under the <a href="https://github.com/lionblaze55/void-trader/blob/main/LICENSE">GPL-3.0</a>. The galaxy, ships and art come from <a href="https://github.com/endless-sky/endless-sky">Endless Sky</a>, with commodity text from <a href="https://github.com/naev/naev">Naev</a>; see the <a href="https://github.com/lionblaze55/void-trader/blob/main/CREDITS.md">credits</a>. Not affiliated with Elite or Frontier.</p>
+    <p class="foot-links"><a href="https://github.com/lionblaze55/void-trader">Source</a> <a href="https://github.com/lionblaze55/void-trader/issues">Report a bug</a> <a href="privacy.html">Privacy</a> <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

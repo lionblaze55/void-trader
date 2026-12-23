@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started, Void Trader wiki</title>
+<meta name="description" content="A free, open-source space trading game in the spirit of Elite, built from Endless Sky. Play in your browser or on Android.">
+<meta name="theme-color" content="#070a12">
+<meta property="og:title" content="Getting started, Void Trader wiki">
+<meta property="og:description" content="A free, open-source space trading game in the spirit of Elite, built from Endless Sky. Play in your browser or on Android.">
+<meta property="og:image" content="https://lionblaze55.github.io/void-trader/assets/shots/desk-system.webp">
+<link rel="icon" href="../assets/icon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Chakra+Petch:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="30" height="30"><span>Void Trader</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../play/">Play</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/void-trader" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html" aria-current="page">Getting started</a>
+<a href="How-to-play.html">How to play</a>
+<a href="Saves-and-updates.html">Saves and updates</a>
+<a href="Modding-and-data.html">Modding and data</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-releasing.html">Building and releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="getting-started">Getting started<a class="headerlink" href="#getting-started" title="Permanent link">#</a></h1>
+<h2 id="where-to-play">Where to play<a class="headerlink" href="#where-to-play" title="Permanent link">#</a></h2>
+<p>There are three ways to play, and they're the same game:</p>
+<ul>
+<li><strong>In your browser:</strong> open <a href="https://lionblaze55.github.io/void-trader/play/">the web version</a>.
+  It always runs the newest release. Your career is saved in that browser.</li>
+<li><strong>On Android:</strong> download <code>void-trader-&lt;version&gt;.apk</code> from the
+  <a href="https://github.com/lionblaze55/void-trader/releases/latest">latest release</a> on your phone and
+  open it. Android asks once whether your browser may install apps. Android 5.0 or newer.</li>
+<li><strong>Offline, from one file:</strong> download <code>void-trader-&lt;version&gt;.html</code> from the same release and open
+  it in a browser. Everything (art, sound, data) is inside that one file. You can also clone the
+  repository and open <code>index.html</code>; no server or build step is needed.</li>
+</ul>
+<p>The layout adapts to the screen. On a phone the sections collapse into an icon rail at the side,
+which you can move to the left or right in Settings.</p>
+<h2 id="your-first-career">Your first career<a class="headerlink" href="#your-first-career" title="Permanent link">#</a></h2>
+<ol>
+<li>Name your captain, pick a path (trader, fighter, explorer and so on), spend your skill points
+   and choose a starter ship. The path and skills change prices, combat odds and what you're good at.</li>
+<li>You start docked at a spaceport. Open <strong>Port › Market</strong> to see what sells cheaply here; items
+   tagged <em>cheap</em> are below their usual price.</li>
+<li>Open the <strong>Galaxy map</strong> and tap a nearby system to see what it paid when you last heard about
+   it. Plot a route and buy cargo that sells higher there.</li>
+<li>Take off, fly to the jump point (or let <strong>Auto-nav</strong> do it), jump, land and sell.</li>
+<li>Check the <strong>Bar</strong> in each port for contracts. Cargo runs are a steady income early on and the
+   offers say whether your ship can make the deadline.</li>
+</ol>
+<p>Each move on the grid is a turn, and sixteen turns make a day. Fuel is the main limit on how far
+you can go; refuel at any spaceport.</p>
+<h2 id="controls">Controls<a class="headerlink" href="#controls" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>Tap or click</strong> a planet, ship or jump point to target it, or empty space to fly there.</li>
+<li><strong>Double-click</strong> a planet to fly there and land, a jump point to jump, a ship to hail it, or any
+  empty cell to fly there.</li>
+<li>Keyboard: arrows or WASD move one cell (Q, E, Z, C for diagonals), Space skips a turn, N runs
+  auto-nav, L lands, T takes off, J jumps, H hails the nearest ship, M mines an asteroid field,
+  X stops the autopilot and Shift+A turns auto-management on or off.</li>
+<li><strong>How to play</strong> in the top bar (or Menu) opens the in-game guide.</li>
+</ul>
+<p>On Android, Back closes the open dialog. With nothing open it sends the game to the background
+without quitting.</p>
+    <p class="edit"><a href="https://github.com/lionblaze55/void-trader/edit/main/docs/Getting-started.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Void Trader is free software under the <a href="https://github.com/lionblaze55/void-trader/blob/main/LICENSE">GPL-3.0</a>. The galaxy, ships and art come from <a href="https://github.com/endless-sky/endless-sky">Endless Sky</a>, with commodity text from <a href="https://github.com/naev/naev">Naev</a>; see the <a href="https://github.com/lionblaze55/void-trader/blob/main/CREDITS.md">credits</a>. Not affiliated with Elite or Frontier.</p>
+    <p class="foot-links"><a href="https://github.com/lionblaze55/void-trader">Source</a> <a href="https://github.com/lionblaze55/void-trader/issues">Report a bug</a> <a href="../privacy.html">Privacy</a> <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

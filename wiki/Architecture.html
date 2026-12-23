@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture, Void Trader wiki</title>
+<meta name="description" content="A free, open-source space trading game in the spirit of Elite, built from Endless Sky. Play in your browser or on Android.">
+<meta name="theme-color" content="#070a12">
+<meta property="og:title" content="Architecture, Void Trader wiki">
+<meta property="og:description" content="A free, open-source space trading game in the spirit of Elite, built from Endless Sky. Play in your browser or on Android.">
+<meta property="og:image" content="https://lionblaze55.github.io/void-trader/assets/shots/desk-system.webp">
+<link rel="icon" href="../assets/icon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Chakra+Petch:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="30" height="30"><span>Void Trader</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../play/">Play</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/void-trader" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="How-to-play.html">How to play</a>
+<a href="Saves-and-updates.html">Saves and updates</a>
+<a href="Modding-and-data.html">Modding and data</a>
+<a href="Architecture.html" aria-current="page">Architecture</a>
+<a href="Building-and-releasing.html">Building and releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">#</a></h1>
+<p>Void Trader is plain HTML, CSS and JavaScript with no framework, no dependencies and no build
+step. Open <code>index.html</code> from disk and it runs.</p>
+<h2 id="files">Files<a class="headerlink" href="#files" title="Permanent link">#</a></h2>
+<pre><code>index.html        page skeleton; game.js fills the empty containers by id
+style.css         all styling; the phone layout is switched on with body.mob
+game.js           the game: one async function, about 12,000 lines in 18 numbered sections
+audio.js          sound effects and the generated music (window.VTAudio)
+data/content.js   hand-written content tables (window.CONTENT, called C in game.js)
+data/game.js      world data from Endless Sky and Naev (window.GAME_DATA)
+data/sfx.js       embedded sound clips (window.SFX_DATA)
+data/music.js     optional music files (window.MUSIC_TRACKS)
+img/              ship, sprite and landscape images (WebP)
+android/          the Android app: a WebView wrapper written in smali
+tools/            build_single.py, release scripts
+site/             the website builder; docs/ is the wiki it publishes
+</code></pre>
+<p>The scripts load in that order from the bottom of <code>index.html</code>, each setting one global.</p>
+<h2 id="how-the-game-runs">How the game runs<a class="headerlink" href="#how-the-game-runs" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>State.</strong> Everything that persists lives in one object, <code>S</code> (section 4). It is saved to
+  localStorage after each action. <code>newState()</code> gives the defaults and <code>sanitizeSave()</code> checks
+  every field of a loaded or imported save, so a new field needs both.</li>
+<li><strong>Turns.</strong> Moving on the grid calls <code>tick()</code>, which advances time, moves NPC ships, and rolls for
+  encounters, customs checks and deliveries. <code>advance()</code> and <code>passTime()</code> cover longer waits.</li>
+<li><strong>Views.</strong> <code>renderAll()</code> redraws from <code>S</code>: the stats bar, the side panel (<code>renderPanel()</code> picks the
+  tab), the action bar, the galaxy map and the system grid (both canvas). Panels are built as HTML
+  strings by functions named <code>somethingHTML()</code>.</li>
+<li><strong>Input.</strong> Buttons carry <code>data-act="name"</code> plus <code>data-*</code> arguments. One delegated click handler
+  (section 17) switches on <code>data-act</code>. To add a button, emit it with <code>abtn()</code> and add a <code>case</code>.</li>
+<li><strong>Encounters.</strong> Fights, hails, customs, heists, boardings and brawls set the global <code>enc</code> and are
+  drawn by <code>renderModal()</code> until <code>endEncounter()</code>.</li>
+<li><strong>Tests.</strong> <code>window.__vtDebug()</code> exposes internals for browser tests (Playwright).</li>
+</ul>
+<p>Every top-level function and table in <code>game.js</code> has a doc comment, and the sections are listed in
+the header comment at the top of the file. Search for <code>// 9.</code> to jump to section 9, or
+<code>// ----------</code> for subsections.</p>
+<h2 id="the-android-app">The Android app<a class="headerlink" href="#the-android-app" title="Permanent link">#</a></h2>
+<p><code>android/</code> holds the source of the Android wrapper, small enough to write directly in smali (the
+assembly language of Android's Dalvik bytecode), which keeps the build free of the Android SDK and
+Gradle. apktool assembles it.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MainActivity</code></td>
+<td>The full-screen WebView that loads <code>assets/index.html</code> (the single-file build). Saves on pause, routes Back to the page.</td>
+</tr>
+<tr>
+<td><code>VTBridge</code></td>
+<td><code>window.VTAndroid</code> in the page: <code>share</code> (save export), <code>openUrl</code>, and the updater's <code>download</code>, <code>progress</code> and <code>install</code>.</td>
+</tr>
+<tr>
+<td><code>VTChrome</code></td>
+<td>The system file picker for Import save.</td>
+</tr>
+<tr>
+<td><code>VTClient</code></td>
+<td>Opens web links in the phone's browser.</td>
+</tr>
+<tr>
+<td><code>VTBack</code></td>
+<td>Decides whether Back closed a dialog or should send the app to the background.</td>
+</tr>
+<tr>
+<td><code>VTFiles</code></td>
+<td>A private content provider that hands a downloaded update to the package installer.</td>
+</tr>
+</tbody>
+</table>
+<p>The page talks to the app only through <code>window.VTAndroid</code>, and every call is guarded, so the same
+<code>game.js</code> runs unchanged in a browser.</p>
+<h2 id="the-updater">The updater<a class="headerlink" href="#the-updater" title="Permanent link">#</a></h2>
+<p>The Updates box in Settings (section 15, "Updates") asks the GitHub API for the latest release,
+compares its tag with <code>VT_VERSION</code> and shows the release notes. In the app, <code>VTBridge.download</code>
+queues the release APK with Android's DownloadManager into the app's own Download folder,
+<code>updPoll()</code> follows its progress, and <code>VTBridge.install</code> opens the package installer on a
+<code>content://</code> URI served by <code>VTFiles</code>.</p>
+    <p class="edit"><a href="https://github.com/lionblaze55/void-trader/edit/main/docs/Architecture.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Void Trader is free software under the <a href="https://github.com/lionblaze55/void-trader/blob/main/LICENSE">GPL-3.0</a>. The galaxy, ships and art come from <a href="https://github.com/endless-sky/endless-sky">Endless Sky</a>, with commodity text from <a href="https://github.com/naev/naev">Naev</a>; see the <a href="https://github.com/lionblaze55/void-trader/blob/main/CREDITS.md">credits</a>. Not affiliated with Elite or Frontier.</p>
+    <p class="foot-links"><a href="https://github.com/lionblaze55/void-trader">Source</a> <a href="https://github.com/lionblaze55/void-trader/issues">Report a bug</a> <a href="../privacy.html">Privacy</a> <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>
