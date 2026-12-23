@@ -12,7 +12,7 @@
 # See docs/Building-and-releasing.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-: "${KEYSTORE:?set KEYSTORE to the release keystore; a debug-signed APK can't update the released app}"
+: "${KEYSTORE:?set KEYSTORE to the release keystore; a debug-signed APK cannot update the released app}"
 version=$(sed -n "s/^  const VT_VERSION = '\(.*\)';/\1/p" game.js)
 commit=$(git rev-parse HEAD)
 ./android/build.sh
