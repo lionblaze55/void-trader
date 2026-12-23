@@ -1,0 +1,76 @@
+# Publishes a signed APK and the single-file HTML that were pushed to the apk-drop branch (by
+# tools/drop-release.sh) as a GitHub release, then rebuilds the website so its download buttons
+# point at it.
+#
+# The branch holds only this workflow and release/: the two files, the version and the main commit
+# they were built from. It's force-pushed on every drop, so it never grows.
+# See docs/Building-and-releasing.md.
+name: Publish APK
+
+on:
+  push:
+    branches: [apk-drop]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read the drop
+        id: drop
+        run: |
+          v=$(cat release/version.txt)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "commit=$(cat release/commit.txt)" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null; then
+            echo "::notice::v$v is already released; nothing to do."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Release notes
+        if: steps.drop.outputs.exists != 'true'
+        run: |
+          v=${{ steps.drop.outputs.version }}
+          git fetch -q origin main
+          git show "${{ steps.drop.outputs.commit }}:CHANGELOG.md" > CHANGELOG.md 2>/dev/null || git show origin/main:CHANGELOG.md > CHANGELOG.md
+          awk -v v="$v" '$0 == "## " v { f = 1; next } /^## / && f { exit } f' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "See CHANGELOG.md." > notes.md; fi
+          (cd release && sha256sum "void-trader-$v.apk" "void-trader-$v.html") > SHA256SUMS
+          {
+            echo
+            echo "**Android:** download \`void-trader-$v.apk\` on your phone and open it. Updates install over earlier versions and keep your save."
+            echo
+            echo "**Any computer:** download \`void-trader-$v.html\` and open it in a browser, or play at https://lionblaze55.github.io/void-trader/play/."
+            echo
+            echo "SHA-256:"
+            echo '```'
+            cat SHA256SUMS
+            echo '```'
+          } >> notes.md
+          cat notes.md
+
+      - name: Publish release
+        if: steps.drop.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${{ steps.drop.outputs.version }}
+          gh release create "v$v" "release/void-trader-$v.apk" "release/void-trader-$v.html" SHA256SUMS \
+            --title "Void Trader $v" --notes-file notes.md --target "${{ steps.drop.outputs.commit }}"
+
+      - name: Update the website
+        if: steps.drop.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
