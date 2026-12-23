@@ -1,0 +1,41 @@
+# Builds the website (site/build.py) and publishes it to the gh-pages branch, which GitHub Pages
+# serves at https://lionblaze55.github.io/void-trader/. The site includes the wiki (docs/) and the
+# playable single-file game at /play/. Runs when the site, the wiki, the game, the changelog or the
+# README change, and after every release.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "docs/**", "CHANGELOG.md", "README.md", "*.js", "*.html", "*.css", "data/**", "img/**", "tools/build_single.py", ".github/workflows/pages.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install markdown
+      - name: Build site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python site/build.py
+      - name: Publish to gh-pages
+        run: |
+          cd _site
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Website from ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages

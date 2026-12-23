@@ -1,0 +1,139 @@
+/* Void Trader website. Dark, with the game's own palette: cyan for navigation, amber for money.
+   Built pages come from site/build.py; the landing page body is site/pages/index.html. */
+:root {
+  --ink: #070a12;      /* page background, the void */
+  --hull: #0e1524;     /* raised surfaces */
+  --hull2: #131c30;
+  --lane: #1e2b45;     /* rules, borders, hyperspace lanes */
+  --text: #d6e2f5;
+  --dim: #8796b4;
+  --signal: #4de3ff;   /* links, primary actions, your ship */
+  --cargo: #ffb84d;    /* prices and trade */
+  --head: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --cut: 10px;         /* size of the clipped corner on buttons and panels */
+}
+* { box-sizing: border-box; }
+html { background: var(--ink); color: var(--text); }
+body { margin: 0; font: 17px/1.6 var(--body); }
+a { color: var(--signal); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { color: #9cf0ff; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+img { max-width: 100%; height: auto; display: block; }
+h1, h2, h3 { font-family: var(--head); font-weight: 600; line-height: 1.15; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.narrow > * { max-width: 780px; }
+.muted { color: var(--dim); }
+.small { font-size: 15px; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--signal); color: var(--ink); padding: 8px 12px; z-index: 9; }
+.skip:focus { left: 8px; }
+
+/* ---------- header and footer ---------- */
+.top { position: sticky; top: 0; z-index: 5; background: rgba(7,10,18,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--lane); }
+.top-row { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); font: 600 19px var(--head); text-decoration: none; }
+.brand img { border-radius: 7px; }
+.top-nav { display: flex; align-items: center; gap: 24px; }
+.top-nav a { color: var(--dim); text-decoration: none; font-size: 16px; }
+.top-nav a[aria-current], .top-nav a:hover { color: var(--text); }
+.top-nav a[aria-current] { box-shadow: 0 2px 0 var(--signal); }
+.foot { border-top: 1px solid var(--lane); margin-top: 96px; padding: 28px 0 44px; color: var(--dim); font-size: 15px; }
+.foot-row { max-width: 1120px; }
+.foot p { max-width: 70ch; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+@media (max-width: 620px) { .top-nav { gap: 15px; } .top-nav a:not(.gh):nth-child(n+3) { display: none; } }
+
+/* ---------- buttons: console keys with one clipped corner ---------- */
+.btn { display: inline-block; padding: 13px 22px; font: 600 16px var(--head); letter-spacing: .02em; color: var(--text); text-decoration: none;
+  background: var(--hull2); border: 1px solid var(--lane);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+.btn:hover { color: var(--text); background: #1a2640; }
+.btn.primary { background: var(--signal); color: var(--ink); border-color: var(--signal); }
+.btn.primary:hover { background: #8aeeff; color: var(--ink); }
+
+/* ---------- hero: the galaxy chart behind the title ---------- */
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--lane); min-height: min(78vh, 680px); display: flex; flex-direction: column; justify-content: center; }
+.chart { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, var(--ink) 0%, rgba(7,10,18,.85) 32%, rgba(7,10,18,0) 62%); }
+.hero-inner { position: relative; z-index: 1; width: 100%; padding-top: 72px; padding-bottom: 64px; pointer-events: none; }
+.hero-copy { max-width: 33rem; pointer-events: auto; }
+.hero h1 { font-size: clamp(52px, 8vw, 92px); font-weight: 700; letter-spacing: -.01em; margin: 0 0 18px; line-height: .95; }
+.lede { font-size: 19px; color: #c3d0e6; margin: 0; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 14px; }
+.meta { color: var(--dim); font-size: 15px; margin: 0; }
+.route { color: var(--dim); font-size: 15px; margin: 18px 0 0; padding-left: 14px; border-left: 2px solid var(--cargo); }
+.route b { color: var(--cargo); font-weight: 700; }
+.hover-tag { position: absolute; z-index: 2; pointer-events: none; font: 600 14px var(--head); color: var(--text); background: rgba(14,21,36,.92);
+  border: 1px solid var(--lane); padding: 3px 8px; white-space: nowrap; transform: translate(10px, -50%); }
+@media (max-width: 760px) {
+  .hero { min-height: 0; }
+  .chart { height: 300px; bottom: auto; }
+  .hero::after { background: linear-gradient(180deg, rgba(7,10,18,0) 0, rgba(7,10,18,0) 220px, var(--ink) 300px); }
+  .hero-inner { padding-top: 290px; padding-bottom: 48px; }
+}
+
+/* ---------- sections ---------- */
+.section { padding-top: 72px; }
+section h2 { font-size: 32px; margin: 0 0 20px; }
+.screen { margin: 0; }
+.screen img { border: 1px solid var(--lane); }
+.screen figcaption, .phones figcaption { color: var(--dim); font-size: 15px; margin-top: 8px; }
+.screen-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 18px 0 36px; }
+@media (max-width: 760px) { .screen-row { grid-template-columns: 1fr; } }
+.phones { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 12px; scroll-snap-type: x mandatory; }
+.phones figure { margin: 0; flex: 0 0 210px; scroll-snap-align: start; }
+.phones img { border: 1px solid var(--lane); border-radius: 18px; }
+
+/* features as a cargo manifest: name on the left, description on the right, ruled rows */
+.manifest { margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
+.manifest > div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 16px; padding: 18px 0; border-top: 1px solid var(--lane); }
+.manifest dt { font: 600 18px/1.4 var(--head); color: var(--cargo); }
+.manifest dd { margin: 0; color: #c3d0e6; }
+@media (max-width: 900px) { .manifest { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .manifest > div { grid-template-columns: 1fr; gap: 4px; } }
+
+.ways { width: 100%; border-collapse: collapse; }
+.ways th, .ways td { text-align: left; vertical-align: top; padding: 14px 12px 14px 0; border-top: 1px solid var(--lane); }
+.ways thead th { font: 600 15px var(--head); color: var(--dim); border-top: 0; padding-bottom: 8px; }
+.ways tbody th { font: 600 18px var(--head); white-space: nowrap; }
+.ways td:last-child { color: var(--dim); }
+@media (max-width: 600px) {
+  .ways thead { display: none; }
+  .ways tr { display: block; border-top: 1px solid var(--lane); padding: 12px 0; }
+  .ways th, .ways td { display: block; border: 0; padding: 2px 0; }
+}
+.support { display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  background: var(--hull); border: 1px solid var(--lane); padding: 22px 24px; }
+.support p { margin: 0; }
+
+/* ---------- prose pages, release cards, wiki ---------- */
+.prose-page { padding-top: 44px; }
+.prose { max-width: 75ch; }
+.prose h1 { font-size: 38px; margin: 0 0 18px; }
+.prose h2 { font-size: 26px; margin: 40px 0 12px; }
+.prose h3 { font-size: 20px; margin: 28px 0 8px; }
+.prose code { background: var(--hull2); border: 1px solid var(--lane); padding: 1px 6px; font-size: .9em; }
+.prose pre { background: var(--hull); border: 1px solid var(--lane); padding: 14px 16px; overflow-x: auto; }
+.prose pre code { background: none; border: 0; padding: 0; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 16px; display: block; overflow-x: auto; }
+.prose th, .prose td { border-bottom: 1px solid var(--lane); padding: 8px 10px; text-align: left; vertical-align: top; }
+.prose th { font-family: var(--head); }
+.prose blockquote { margin: 0; padding: 4px 16px; border-left: 3px solid var(--signal); color: #c3d0e6; background: var(--hull); }
+.prose .headerlink { opacity: 0; margin-left: 6px; color: var(--dim); text-decoration: none; }
+.prose h2:hover .headerlink, .prose h3:hover .headerlink { opacity: 1; }
+.release-card { background: var(--hull); border: 1px solid var(--lane); padding: 18px 20px; margin: 14px 0; }
+.release-card summary { display: flex; justify-content: space-between; cursor: pointer; }
+.release-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.release-head h2 { margin: 0; }
+.release-head .cta { margin: 0; }
+.eyebrow { color: var(--signal); font: 600 15px var(--head); margin: 0 0 4px; }
+.wiki { display: grid; grid-template-columns: 220px 1fr; gap: 44px; padding-top: 40px; }
+.wiki-nav { position: sticky; top: 86px; align-self: start; display: flex; flex-direction: column; gap: 2px; }
+.wiki-nav a { color: var(--dim); padding: 6px 10px; text-decoration: none; border-left: 2px solid transparent; }
+.wiki-nav a[aria-current] { color: var(--text); border-left-color: var(--signal); background: var(--hull); }
+.wiki-nav a:hover { color: var(--text); }
+.wiki article { min-width: 0; }
+.edit { margin-top: 44px; font-size: 15px; }
+@media (max-width: 780px) { .wiki { grid-template-columns: 1fr; gap: 20px; } .wiki-nav { position: static; flex-direction: row; flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

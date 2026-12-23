@@ -1,0 +1,698 @@
+/* Void Trader stylesheet (style.css)
+ *
+ * Purpose: all styling for index.html and for the HTML that game.js builds at run time. Dark, monospace-accented
+ * "ship console" look. There is one stylesheet, no preprocessor and no framework.
+ *
+ * How it fits in: index.html links it from <head>. game.js renders most screens as HTML strings and sets the class
+ * names used below; the comments above rule groups name the emitting function where it is easy to find.
+ * Phone layout is switched by JS (applyMob in game.js) adding `mob` to <body>; it also toggles `land` (landscape
+ * phone), `rail-left` (rail on the left) and `panel-open` (slide-out panel shown). Every phone rule is therefore
+ * written as `.mob ...` or `body.mob ...`.
+ *
+ * Important: rule order matters. Later rules deliberately override earlier ones with equal specificity (for example
+ * the phone layout and the desktop navigation sections at the end). Do not reorder or merge sections without
+ * checking the screens on desktop and on a phone.
+ *
+ * Contents
+ *   1. Design tokens (:root)
+ *   2. Base elements and text helpers
+ *   3. Top bar, buttons and main layout
+ *   4. Port panels: market, planet and shipyard, log
+ *   5. Modal, toast and small-window breakpoint
+ *   6. Local system view and battle screen
+ *   7. Tabs, intro, skills, standing, ship overview, bar, settings
+ *   8. Contract guidance, deck, crew and social
+ *   9. Phone layout (body.mob)
+ *  10. Exploration, contracts tracker, messages, ship overview extras
+ *  11. Desktop navigation (grouped bar and sub-tabs)
+ *
+ * Code: GPL-3.0-or-later. */
+
+/* ========== 1. Design tokens ========== */
+:root {
+  /* page background (darkest), also the Android app's WebView background */
+  --bg: #05070d;
+  /* panel background */
+  --bg2: #0a0f1a;
+  /* card and modal surface, and a lighter variant for nested cards */
+  --card: #0e1524;
+  --card2: #131c30;
+  /* borders and dividers */
+  --line: #1e2b45;
+  /* main text colour */
+  --text: #d6e2f5;
+  /* secondary text: labels, hints, metadata */
+  --dim: #7e8fae;
+  /* cyan highlight: active tab, focus ring, links, headings, shield bars */
+  --accent: #4de3ff;
+  /* amber: prices, money, warnings that are not errors */
+  --amber: #ffb84d;
+  /* positive state: hull bars, profit, success */
+  --good: #6fe08a;
+  /* negative state: damage, danger, errors */
+  --bad: #ff6b6b;
+  /* caution yellow: tight deadlines, cautions */
+  --warn: #ffd25a;
+  /* monospace stack for numbers, labels and buttons */
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  /* body text stack */
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Not defined here: --c is set inline by game.js on legend dots, faction chips and ready chips (a per-element
+     colour). --panel2 and --cyan are used only with built-in fallback values. */
+}
+
+/* ========== 2. Base elements and text helpers ========== */
+/* box model, page and heading defaults */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: radial-gradient(ellipse at 20% 0%, #0b1426 0%, var(--bg) 55%);
+  color: var(--text);
+  font: 14px/1.45 var(--sans);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+h1, h2, h3 { margin: 0; font-family: var(--mono); letter-spacing: .06em; }
+h2 { font-size: 15px; color: var(--accent); text-transform: uppercase; }
+h3 { font-size: 13px; color: var(--text); }
+p { margin: 0 0 8px; }
+/* colour helpers used all over the game HTML */
+.dim { color: var(--dim); }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.amber { color: var(--amber); }
+.mono { font-family: var(--mono); }
+
+/* ========== 3. Top bar, buttons and main layout ========== */
+
+/* ---------- Top bar ---------- */
+/* header: brand, status chips (renderStats in game.js fills #stats) and the help button */
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(8, 12, 22, .85);
+}
+.brand h1 { font-size: 18px; color: var(--accent); }
+.brand .tag { font: 11px var(--mono); color: var(--dim); letter-spacing: .12em; text-transform: uppercase; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+.chip {
+  background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+  padding: 3px 10px; min-width: 84px;
+}
+.chip .k { display: block; font: 10px var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: .1em; }
+.chip .v { font: 600 14px var(--mono); }
+.chip .bar { height: 4px; background: #1a2338; border-radius: 2px; margin-top: 3px; overflow: hidden; }
+.chip .bar i { display: block; height: 100%; background: var(--accent); }
+.chip .bar i.hull { background: var(--good); }
+.chip .bar i.low { background: var(--bad); }
+.top-actions { display: flex; gap: 6px; }
+
+
+/* ---------- Buttons ---------- */
+/* .btn is the base button; .sm .ghost .go .danger .amberbtn and .big are variants added by game.js and index.html */
+.btn {
+  font: 600 12px var(--mono); letter-spacing: .04em;
+  background: #15304a; color: var(--accent);
+  border: 1px solid #245a85; border-radius: 5px;
+  padding: 6px 11px; cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: #1b3d5e; }
+.btn:focus-visible, .tab:focus-visible, canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:disabled { opacity: .38; cursor: not-allowed; }
+.btn.sm { padding: 3px 9px; font-size: 14px; }
+.btn.ghost { background: transparent; border-color: var(--line); color: var(--dim); }
+.btn.ghost:hover:not(:disabled) { color: var(--text); background: var(--card); }
+.btn.go { background: #14402a; border-color: #2a8a55; color: var(--good); }
+.btn.go:hover:not(:disabled) { background: #1a5236; }
+.btn.danger { background: #3f1a1f; border-color: #8a2a35; color: var(--bad); }
+.btn.danger:hover:not(:disabled) { background: #52222a; }
+.btn.amberbtn { background: #3d2e10; border-color: #8a6a2a; color: var(--amber); }
+
+
+/* ---------- Main layout ---------- */
+/* two columns: map column (.mapcol) and panel column (.panelcol); collapses to one column under 960px and is replaced on phones */
+.layout {
+  flex: 1; min-height: 0;
+  display: grid; gap: 12px; padding: 12px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(340px, 1fr);
+}
+.mapcol { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+/* container for a map canvas (#gridwrap local system, #galwrap galaxy) with overlaid controls */
+.mapwrap {
+  position: relative; flex: 1; min-height: 360px;
+  border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #0a1222, #04060c);
+}
+#map { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+#map.drag { cursor: grabbing; }
+.mapctl { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 4px; }
+/* colour-key strip over a map; each <span> sets --c for its dot */
+.legend {
+  position: absolute; left: 8px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px 10px;
+  max-width: 70%; font: 10px var(--mono); color: var(--dim);
+  background: rgba(5, 8, 14, .7); padding: 4px 8px; border-radius: 4px;
+}
+.legend span::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--c); margin-right: 4px;
+}
+/* info cards under the map: #sel (selected object or system, renderSel) and #acts (actions, renderActs) */
+.selcard {
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px 12px; min-height: 96px;
+}
+.selcard .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.selcard .meta { font: 12px var(--mono); color: var(--dim); }
+.pricegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 12px; margin-top: 6px; font: 11px var(--mono); }
+.pricegrid span:nth-child(odd) { color: var(--dim); }
+
+/* right-hand column holding the sub-tabs and the main #panel */
+.panelcol { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); }
+.tab {
+  background: transparent; color: var(--dim); border: 0; border-bottom: 2px solid transparent;
+  padding: 8px 8px; font: 600 11.5px var(--mono); letter-spacing: .03em; text-transform: uppercase; cursor: pointer;
+}
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.panel {
+  flex: 1; overflow-y: auto; min-height: 0;
+  background: var(--bg2); border: 1px solid var(--line); border-top: 0;
+  border-radius: 0 0 8px 8px; padding: 12px;
+}
+/* ========== 4. Port panels ========== */
+
+/* ---------- Market ---------- */
+/* commodity, drug and material tables (marketHTML, dealersHTML in game.js); table.mk is also reflowed into cards on phones */
+table.mk { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.mk th { text-align: left; font: 10px var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: .1em; padding: 0 6px 6px; }
+table.mk td { padding: 7px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
+table.mk td.num { font-family: var(--mono); text-align: right; white-space: nowrap; }
+table.mk th.num { text-align: right; }
+.tag-cheap, .tag-dear { font: 10px var(--mono); padding: 1px 5px; border-radius: 3px; margin-left: 6px; }
+.tag-cheap { background: #12331f; color: var(--good); }
+.tag-dear { background: #3a1a1e; color: var(--bad); }
+.cname { font-weight: 600; }
+.cdesc { display: block; font-size: 11px; color: var(--dim); max-width: 34ch; }
+.qty { display: flex; gap: 3px; flex-wrap: wrap; }
+.qty .btn { padding: 3px 7px; font-size: 11px; }
+.sep { height: 1px; background: var(--line); margin: 12px 0; }
+
+
+/* ---------- Planet and shipyard ---------- */
+/* planet picture and attribute chips (planetHTML) */
+.planetimg { width: 100%; max-height: 220px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); display: block; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 10px; }
+.pchip { font: 10px var(--mono); border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; color: var(--dim); }
+.pchip.on { color: var(--accent); border-color: #245a85; }
+.pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+
+/* ship and outfit list rows: picture, details, price and buy button (shipyardHTML, outfitterHTML) */
+.item { display: grid; grid-template-columns: 84px 1fr auto; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); align-items: center; }
+.item img { width: 84px; height: 68px; object-fit: contain; background: #060a13; border-radius: 4px; }
+.item .noimg { width: 84px; height: 68px; background: #060a13; border-radius: 4px; display: grid; place-items: center; font: 10px var(--mono); color: var(--dim); }
+.item .name { font-weight: 700; }
+.item .sub { font: 11px var(--mono); color: var(--dim); }
+.item .stats2 { display: flex; flex-wrap: wrap; gap: 2px 10px; font: 11px var(--mono); margin-top: 3px; }
+.item .buy { text-align: right; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.item .price { font: 700 13px var(--mono); color: var(--amber); }
+.note { font-size: 12px; color: var(--dim); }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+
+
+/* ---------- Log ---------- */
+/* captain's log lines (logHTML) */
+.logline { padding: 4px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.logline .d { font: 11px var(--mono); color: var(--dim); margin-right: 8px; }
+
+/* ========== 5. Modal, toast and small-window breakpoint ========== */
+
+/* ---------- Modal ---------- */
+/* full-screen dimmer (#overlay) with the dialog box (#modal); game.js openModal fills it */
+.overlay {
+  position: fixed; inset: 0; background: rgba(2, 4, 9, .78);
+  display: grid; place-items: center; z-index: 90; padding: 14px;
+}
+.overlay[hidden] { display: none; }
+.modal {
+  width: min(560px, 100%); max-height: 90vh; overflow-y: auto;
+  background: var(--card); border: 1px solid #2a4a7a; border-radius: 10px;
+  padding: 16px 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+}
+.modal:focus { outline: none; }
+.modal h2 { margin-bottom: 8px; }
+.modal .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.modal ul { margin: 6px 0 8px 18px; padding: 0; }
+.modal a { color: var(--accent); }
+/* labelled health bar: shields and hull (bar() in game.js), used in battle and brawl modals */
+.hp { margin: 8px 0; }
+.hp .lbl { display: flex; justify-content: space-between; font: 11px var(--mono); color: var(--dim); }
+.hp .track { height: 8px; background: #1a2338; border-radius: 4px; overflow: hidden; margin-top: 2px; display: flex; }
+.hp .sh { background: var(--accent); }
+.hp .hu { background: var(--good); }
+.hp .hu.low { background: var(--bad); }
+.combatlog { font: 12px var(--mono); color: var(--dim); margin-top: 8px; min-height: 2.8em; }
+
+
+/* ---------- Toast ---------- */
+/* transient message at the bottom of the screen (#toast, shown by toast() in game.js by adding .show) */
+.toast {
+  position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 20px);
+  background: #1b2a47; color: var(--text); border: 1px solid #2a4a7a;
+  border-radius: 6px; padding: 8px 14px; opacity: 0; pointer-events: none;
+  transition: opacity .2s, transform .2s; z-index: 95; max-width: 90vw; text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+
+/* ---------- Small-window breakpoint ---------- */
+/* narrow desktop windows: single column. Phones use the body.mob rules in section 9 instead. */
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; }
+  .mapwrap { min-height: 320px; height: 46vh; }
+  .panel { min-height: 420px; }
+  .item { grid-template-columns: 64px 1fr; }
+  .item img, .item .noimg { width: 64px; height: 52px; }
+  .item .buy { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast { transition: none; }
+}
+/* ========== 6. Local system view and battle screen ========== */
+
+/* ---------- Local system view ---------- */
+/* view switcher (Local system / Galaxy map) above the map, and the local grid canvas #grid */
+.viewbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.segbtn {
+  background: var(--card); color: var(--dim); border: 0; padding: 6px 14px;
+  font: 600 12px var(--mono); letter-spacing: .05em; text-transform: uppercase; cursor: pointer;
+}
+.segbtn + .segbtn { border-left: 1px solid var(--line); }
+.segbtn[aria-selected="true"] { background: #15304a; color: var(--accent); }
+.segbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.syslabel { font: 12px var(--mono); color: var(--dim); }
+#grid { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
+#grid.drag { cursor: grabbing; }
+.mapwrap[hidden], .selcard[hidden] { display: none; }
+/* green banner over the local map when a port is in range (#dockbanner, updated in renderActs in game.js) */
+.dockbanner {
+  position: absolute; left: 50%; top: 10px; transform: translateX(-50%);
+  background: rgba(10, 26, 20, .92); border: 1px solid #2a8a55; color: var(--good);
+  border-radius: 8px; padding: 6px 12px; font: 13px var(--mono);
+  display: flex; align-items: center; gap: 10px; z-index: 2;
+}
+.dockbanner[hidden] { display: none; }
+.hint { font: 10px var(--mono); color: var(--dim); margin-top: 6px; letter-spacing: .03em; }
+.tab.dim { opacity: .45; }
+h3.sec { font: 10px var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: .12em; margin: 12px 0 4px; }
+/* one row in the scanner list of nearby objects (scanRow in game.js) */
+.scanrow {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; width: 100%;
+  text-align: left; background: transparent; color: var(--text); border: 0; border-top: 1px solid var(--line);
+  padding: 7px 4px; cursor: pointer; font: 13px var(--sans);
+}
+.scanrow:hover { background: var(--card); }
+.scanrow.on { background: #15243b; box-shadow: inset 3px 0 0 var(--amber); }
+.scanrow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.scanrow .sn { font-weight: 600; }
+.scanrow .sm { font: 11px var(--mono); color: var(--dim); }
+.scanrow .sd { font: 11px var(--mono); color: var(--amber); min-width: 2.2em; text-align: right; }
+
+
+/* ---------- Battle screen ---------- */
+/* ship battle modal: 5-column range field, player and foe panes, subsystem meters, aim buttons (battleHTML, sysMeter) */
+.modal.battle { width: min(720px, 100%); }
+.btfield { display: grid; grid-template-columns: 78px repeat(5, 1fr); gap: 4px; align-items: stretch; margin: 10px 0; }
+.btme, .btcell { background: #0b1220; border: 1px solid var(--line); border-radius: 6px; min-height: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 10px var(--mono); color: var(--dim); gap: 2px; padding: 3px; }
+.btme { border-color: #2a6a8a; color: var(--accent); }
+.btcell.on { border-color: var(--bad); background: #1d1018; color: var(--text); }
+.btfield img { max-width: 100%; max-height: 52px; object-fit: contain; }
+.btfield em { font-style: normal; font-size: 26px; }
+.btpanes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.btpane .nm { font-size: 12px; color: var(--dim); }
+.btpane.foe .nm { color: var(--bad); }
+.sysrow { display: flex; gap: 6px; margin-top: 4px; }
+.sysm { flex: 1; position: relative; height: 14px; background: #1a2338; border-radius: 3px; overflow: hidden; font: 9px var(--mono); }
+.sysm i { position: absolute; inset: 0 auto 0 0; background: #2a5a8a; }
+.sysm.low i { background: var(--bad); }
+.sysm b { position: relative; z-index: 1; font-weight: 400; padding-left: 4px; line-height: 14px; }
+.btlabel { font: 11px var(--mono); color: var(--dim); margin-top: 10px; }
+.btaims { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.btaims .btn.sel { border-color: var(--bad); background: #2a1018; color: #fff; }
+.btaims small { opacity: .7; margin-left: 2px; }
+.modal .actions.bt2 { margin-top: 8px; align-items: center; }
+.btn[disabled] { opacity: .4; cursor: not-allowed; }
+@media (max-width: 560px) { .btpanes { grid-template-columns: 1fr; } .btfield { grid-template-columns: 60px repeat(5, 1fr); } }
+/* ========== 7. Tabs, intro and captain screens ========== */
+
+/* ---------- Tabs ---------- */
+/* tab strip; on current layouts the tabs are rendered into #subtabs by renderRail */
+.tabs { flex-wrap: wrap; }
+.tab { padding: 6px 9px; }
+
+
+/* ---------- Intro (captain creation) ---------- */
+/* full-screen new-game screen (#intro, renderIntro in game.js): name, path cards, skill points, starter ships */
+.intro { position: fixed; inset: 0; z-index: 80; background: radial-gradient(ellipse at 50% 0%, #10203a 0%, #05070d 70%); overflow-y: auto; }
+.intro[hidden] { display: none; }
+.introin { max-width: 1000px; margin: 0 auto; padding: 28px 18px 60px; }
+.ititle { font: 700 34px var(--mono); letter-spacing: .24em; color: var(--accent); }
+.itag { color: var(--dim); margin: 4px 0 18px; }
+.nameinput { width: min(380px, 100%); padding: 9px 12px; background: #0b1220; border: 1px solid #2a4a7a; border-radius: 6px; color: var(--text); font: 17px var(--mono); }
+.pathgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.pathcard, .starter { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--text); cursor: pointer; display: flex; flex-direction: column; gap: 5px; font: inherit; }
+.pathcard:hover, .starter:hover { border-color: #3a6aaa; }
+.pathcard.on, .starter.on { border-color: var(--accent); background: #0e1c33; box-shadow: 0 0 0 1px var(--accent) inset; }
+.pathcard b, .starter b { font-size: 16px; }
+.pathcard span { font-size: 13px; color: var(--dim); }
+.pathcard .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.pathcard .chips em { font: normal 11px var(--mono); background: #12203a; color: #9fd3ff; padding: 2px 6px; border-radius: 10px; }
+.pathcard .perk { color: var(--amber); font-size: 12px; }
+.intro-skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px 14px; }
+.starters { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.starter img { max-height: 90px; object-fit: contain; align-self: center; }
+.small { font-size: 11px; }
+.ibegin { margin-top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--line); }
+.btn.big { padding: 11px 26px; font-size: 17px; }
+
+
+/* ---------- Skills ---------- */
+/* captain sheet: skill rows with level pips and the XP bar (captainHTML in game.js) */
+.skill, .isk { border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; background: var(--card); margin-bottom: 7px; }
+.sk-head { display: flex; align-items: center; gap: 8px; }
+.sk-head .btn { margin-left: auto; }
+.sk-head span:last-child:not(.mono) { margin-left: auto; display: inline-flex; gap: 4px; }
+.pips { display: flex; gap: 3px; margin: 5px 0; }
+.pips i { width: 100%; max-width: 22px; height: 6px; border-radius: 2px; background: #1a2338; }
+.pips i.on { background: var(--accent); }
+.xpbar { height: 6px; background: #1a2338; border-radius: 3px; margin: 8px 0 4px; overflow: hidden; }
+.xpbar i { display: block; height: 100%; background: var(--amber); }
+.capname { font: 700 20px var(--mono); }
+
+
+/* ---------- Faction standing ---------- */
+/* faction list with standing bars (standingHTML in game.js) */
+.fac { border-bottom: 1px solid var(--line); padding: 8px 0; }
+.fhead { display: flex; gap: 8px; align-items: center; }
+.ftier { margin-left: auto; font: 12px var(--mono); }
+.fbar { position: relative; height: 6px; background: #1a2338; border-radius: 3px; margin: 5px 0; }
+.fbar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+.fbar u { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: #5a6a8a; }
+
+
+/* ---------- Ship overview and fitting ---------- */
+/* ship picture and stat grid (shipOverviewHTML), outfit slots and the part picker (slotPickerHTML) */
+.shipov { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: start; margin: 8px 0; }
+.shipov img { width: 100%; background: #0b1220; border-radius: 8px; padding: 6px; }
+.shipstats h2 { margin: 0 0 6px; }
+.stat2g { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 12px; }
+.stat2g span { color: var(--dim); }
+.stat2g b { font: 12px var(--mono); }
+.slot { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; background: var(--card); margin-bottom: 5px; }
+.slot.empty { border-style: dashed; opacity: .85; }
+.slot.sel { border-color: var(--accent); }
+.sinfo { flex: 1; min-width: 0; }
+.sname { font-size: 13px; }
+.sbtn { display: flex; gap: 5px; align-items: center; }
+.picker { margin: -2px 0 8px 10px; border-left: 2px solid var(--accent); padding-left: 8px; }
+.prow { display: flex; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.plabel { font: 11px var(--mono); color: var(--dim); text-transform: uppercase; margin: 6px 0 2px; letter-spacing: .06em; }
+.tier { font: 10px var(--mono); padding: 1px 5px; border-radius: 8px; background: #1a2338; margin-left: 4px; }
+.tier.t2 { color: #7be08a; } .tier.t3 { color: var(--amber); }
+.price { font: 12px var(--mono); color: var(--amber); }
+
+
+/* ---------- Bar ---------- */
+/* bar patrons, their speech and job offers (barHTML in game.js); .is-friend and .is-foe come from the relationship */
+.patron { border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: var(--card); margin-bottom: 9px; }
+.phead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.fchip { margin-left: auto; font: 11px var(--mono); padding: 2px 8px; border-radius: 10px; border: 1px solid var(--c); color: var(--c); }
+.say { margin: 7px 0 3px; font-style: italic; color: #cfe3ff; }
+.say.alt { color: #9fb6d8; }
+.offer { border: 1px solid #2a4a7a; border-radius: 6px; padding: 7px 9px; margin: 8px 0; background: #0c1626; }
+.otitle { font-weight: 600; margin-bottom: 3px; }
+.mtag { font: 10px var(--mono); padding: 1px 6px; border-radius: 8px; margin-right: 4px; text-transform: uppercase; background: #1a2338; }
+.m-cargo { color: #7be08a; } .m-ferry { color: #5aa9ff; } .m-explore { color: #c08bff; } .m-bounty { color: #ff7a6a; }
+
+
+/* ---------- Settings ---------- */
+/* volume sliders in the options panel (settingsHTML) */
+.slider { display: grid; grid-template-columns: 70px 1fr 48px; gap: 10px; align-items: center; margin-top: 10px; }
+.slider input[type=range] { width: 100%; accent-color: var(--accent); }
+.slider b { font: 12px var(--mono); text-align: right; }
+/* ========== 8. Contract guidance, deck, crew and social ========== */
+
+/* ---------- Contract guidance and auto-nav ---------- */
+/* objective bar and navigation buttons over the local map (#objbar, #navctl; renderObjective in game.js), and mission rows (missionRowHTML) */
+.objbar { position: absolute; left: 8px; top: 8px; right: 56px; display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+  background: rgba(30, 24, 6, .88); border: 1px solid #8a6d1c; border-radius: 6px; font: 12px var(--mono); color: #ffe7a3; z-index: 3; }
+.objbar[hidden] { display: none; }
+.objbar .oflag { color: #ffd25a; font-size: 15px; }
+.objbar .otxt { flex: 1; min-width: 0; }
+.navctl { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 8px; z-index: 3; }
+.navctl .btn { padding: 8px 16px; font-weight: 600; box-shadow: 0 2px 10px rgba(0, 0, 0, .5); }
+.mrow { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 8px 10px; margin: 0 0 6px;
+  background: var(--panel2, #0d1626); border: 1px solid #3a3a2a; border-radius: 6px; }
+.mrow .btn { white-space: nowrap; }
+.mrow.on { border-color: #ffd25a; }
+#gridwrap .legend { bottom: 56px; }
+
+/* ---------- Deck, crew and social ---------- */
+/* deck canvas and room details (deckHTML, deckDetailHTML), crew cards (rosterHTML) and relationship tags in the bar */
+.deckwrap { margin: 8px 0; background: radial-gradient(ellipse at 50% 30%, #0b1426 0%, #05080f 80%); border: 1px solid #1d2c47; border-radius: 8px; }
+.deckwrap canvas { display: block; width: 100%; height: 480px; cursor: pointer; }
+.deckhead .pwrow, .roomcard .rrow, .crewcard .rrow { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 12px; }
+.pwrow > span:first-child, .rrow > span:first-child { min-width: 92px; color: var(--dim); }
+.mbar { flex: 1; height: 8px; background: #121b2c; border-radius: 4px; overflow: hidden; min-width: 60px; }
+.mbar i { display: block; height: 100%; border-radius: 4px; }
+.rtitle { font-size: 15px; margin-bottom: 4px; }
+.pwctl { display: inline-flex; align-items: center; gap: 8px; }
+.pwlvl { font: 700 14px var(--mono); color: #ffd25a; letter-spacing: 2px; }
+.crewline { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid #16233a; font-size: 12px; }
+.crewcard { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; margin: 0 0 6px; background: var(--panel2, #0d1626); border: 1px solid #1d2c47; border-radius: 6px; }
+.crewcard > div:first-child { flex: 1; min-width: 0; }
+.bad { color: #ff7a7a; }
+.reltag { margin-left: 8px; padding: 1px 7px; border-radius: 10px; font-size: 10px; background: #1a2a44; color: #bcd; }
+.reltag.is-friend { background: #123a26; color: #8ff0b5; }
+.reltag.is-foe { background: #43181a; color: #ff9a9a; }
+.patron.is-friend { border-color: #2a6e48; }
+.patron.is-foe { border-color: #7a2a2e; }
+
+/* ---------- War and pirate fronts ---------- */
+/* boxes describing a war or pirate front, and the clickable chips in planet attributes (frontBox in game.js) */
+.frontbox{border-color:#7a3b25;background:linear-gradient(180deg,rgba(255,110,60,.08),rgba(0,0,0,0))}
+.frontbox .rrow span:first-child,.frontbox .rrow span:last-child{min-width:0;font-size:11px;white-space:nowrap}
+.frontbox .rrow{grid-template-columns:auto 1fr auto}
+.pchip{cursor:pointer}
+
+/* ========== 9. Phone layout ========== */
+/* Active only when JS adds `mob` to <body> (applyMob in game.js). The icon rail (#rail) and slide-out panel replace the two-column desktop layout. */
+/* ---------- Phone layout base ---------- */
+/* the rail and sub-tabs are hidden by default and shown by the .mob and desktop-navigation rules */
+.rail, .subtabs { display: none; }
+body.mob { min-height: 100dvh; height: 100dvh; overflow: hidden; font-size: 15px; }
+.mob .topbar { padding: 6px 10px; gap: 4px 10px; flex-wrap: nowrap; padding-top: max(6px, env(safe-area-inset-top)); }
+.mob .brand, .mob .top-actions { display: none; }
+.mob .stats { flex-wrap: nowrap; overflow-x: auto; gap: 6px; scrollbar-width: none; }
+.mob .stats::-webkit-scrollbar { display: none; }
+.mob .chip { min-width: 64px; padding: 2px 8px; flex: 0 0 auto; }
+.mob .chip .v { font-size: 13px; }
+.mob .layout { display: block; padding: 6px; position: relative; overflow: hidden; }
+.mob .mapcol { height: 100%; gap: 6px; padding-right: 56px; }
+.mob.rail-left .mapcol { padding-right: 0; padding-left: 56px; }
+.mob .mapwrap { min-height: 0; height: auto; flex: 1; }
+.mob .viewbar { gap: 6px; flex-wrap: nowrap; }
+.mob .syslabel { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.mob .segbtn { padding: 7px 10px; }
+.mob .selcard { padding: 6px 8px; }
+.mob .legend { display: none; }
+.mob .mapctl { top: 6px; right: 6px; }
+.mob .mapctl .btn, .mob .navctl .btn { min-width: 40px; min-height: 40px; }
+.mob #gridwrap .legend { display: none; }
+.mob .objbar { right: 52px; font-size: 11px; }
+.mob .navctl { bottom: 8px; }
+.mob .navctl .btn { padding: 8px 12px; }
+
+/* ---------- Phone icon rail ---------- */
+/* the icon rail: vertical button strip (renderRail in game.js); .dot is a notification badge */
+.mob .rail { display: flex; flex-direction: column; gap: 6px; position: absolute; top: 6px; bottom: 6px; right: 6px; width: 48px; z-index: 30; align-items: stretch; justify-content: flex-start; }
+.mob.rail-left .rail { right: auto; left: 6px; }
+.rail .rbtn { position: relative; flex: 0 0 auto; height: 52px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--dim);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; font: 600 9px var(--mono); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.rail .rbtn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rail .rbtn.on { color: var(--accent); border-color: var(--accent); background: #0e1c33; }
+.rail .rbtn.dim { opacity: .55; }
+.rail .rbtn .dot { position: absolute; top: 5px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 2px var(--card); display: none; }
+.rail .rbtn .dot.amber { background: var(--amber); }
+.rail .rbtn .dot.show { display: block; }
+.rail .rspace { flex: 1; }
+
+/* ---------- Phone slide-out panel ---------- */
+/* the panel column slides up from the bottom when body.panel-open is set; sub-tabs scroll horizontally */
+.mob .panelcol { position: absolute; z-index: 20; left: 6px; right: 62px; bottom: 6px; height: 64%; transform: translateY(calc(100% + 16px)); transition: transform .22s ease; background: var(--bg2);
+  border: 1px solid #2a4a7a; border-radius: 12px; box-shadow: 0 -6px 30px rgba(0, 0, 0, .6); overflow: hidden; }
+.mob.rail-left .panelcol { left: 62px; right: 6px; }
+.mob.panel-open .panelcol { transform: none; }
+.mob .tabs { display: none; }
+.mob .subtabs { display: flex; gap: 4px; padding: 6px; border-bottom: 1px solid var(--line); overflow-x: auto; flex: 0 0 auto; scrollbar-width: none; }
+.mob .subtabs .tab { flex: 1 0 auto; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; background: var(--card); font-size: 12px; }
+.mob .subtabs .tab[aria-selected="true"] { color: var(--accent); border-color: var(--accent); background: #0e1c33; }
+.mob .subtabs .tab.dim { opacity: .5; }
+.mob .subtabs .sclose { margin-left: auto; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--dim); width: 40px; font-size: 18px; cursor: pointer; }
+.mob .panel { border: 0; border-radius: 0; padding: 10px; min-height: 0; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; overflow-x: hidden; }
+.mob .panelcol { display: flex; }
+.mob .panel table { display: block; overflow-x: auto; }
+.mob .shipov { grid-template-columns: 96px 1fr; }
+.mob .deckwrap canvas { height: min(40vh, 340px); touch-action: pan-y; }
+.mob .slider { grid-template-columns: 56px 1fr 44px; }
+.mob .btn { min-height: 38px; }
+.mob .btn.sm { min-height: 34px; padding: 6px 10px; }
+.mob .scanrow { padding: 10px 8px; }
+.mob .crewline { padding: 7px 0; flex-wrap: wrap; }
+.mob .overlay { padding: 8px; align-items: end; }
+.mob .modal { width: 100%; max-height: 92dvh; padding: 12px 14px; border-radius: 12px; }
+.mob .toast { bottom: calc(14px + env(safe-area-inset-bottom)); }
+.mob .ititle { font-size: 24px; letter-spacing: .14em; }
+.mob .pathgrid, .mob .starters, .mob .intro-skills { grid-template-columns: 1fr; }
+.mob .btfield { grid-template-columns: 52px repeat(5, 1fr); }
+.mob .btpanes { grid-template-columns: 1fr; }
+.mob .actions.bt .btn, .mob .actions.bt2 .btn { flex: 1 0 auto; }
+#grid, #map { touch-action: none; }
+#deckcv { touch-action: pan-y; }
+
+/* ---------- Landscape phones ---------- */
+/* landscape phones (body.land): panel docks to the side, full height */
+body.mob.land .panelcol { top: 6px; bottom: 6px; height: auto; left: auto; right: 62px; width: min(58%, 520px); transform: translateX(calc(100% + 80px)); }
+body.mob.land.rail-left .panelcol { right: auto; left: 62px; transform: translateX(calc(-100% - 80px)); }
+body.mob.land.panel-open .panelcol { transform: none; }
+body.mob.land .mapwrap { min-height: 0; }
+body.mob.land .topbar { padding-top: 3px; padding-bottom: 3px; }
+body.mob.land .chip .k { display: none; }
+
+/* ---------- Phone tables and misc ---------- */
+/* market tables become stacked cards; td[data-l] labels are drawn from the data-l attribute */
+.mob table.mk, .mob table.mk tbody { display: block; }
+.mob table.mk thead { display: none; }
+.mob table.mk tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+.mob table.mk td { border: 0; padding: 0; }
+.mob table.mk td:first-child, .mob table.mk td:last-child { grid-column: 1 / -1; }
+.mob table.mk td.num { text-align: left; }
+.mob table.mk td[data-l]::before { content: attr(data-l) ": "; color: var(--dim); font: 10px var(--mono); text-transform: uppercase; }
+.mob table.mk .qty { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.mob .hint { display: none; }
+.mob .subtabs .tab { padding: 9px 9px; font-size: 11px; }
+.mob #dockbanner { display: none; }
+/* ========== 10. Exploration, contracts tracker, messages, ship overview extras ========== */
+
+/* ---------- Exploration ---------- */
+/* derelict and site map: a grid of node buttons (xHTML in game.js) */
+.xmap { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.xn { background: var(--panel2, #101728); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; font-size: 12px; cursor: default; }
+.xn.adj { border-color: var(--cyan, #4de3ff); cursor: pointer; }
+.xn.here { background: #17324a; border-color: #4de3ff; font-weight: 600; }
+.xn.done { opacity: .55; }
+.xn.unseen { opacity: .4; }
+.xn:disabled { cursor: default; }
+@media (max-width: 760px) { .xn { padding: 8px 10px; font-size: 13px; } }
+
+/* ---------- Contracts tracker ---------- */
+/* header contracts chip (trackerChip), the objective bar time-left badges and contract cards (missionCardHTML); st-tight and st-late are deadline states */
+.chip.trk { cursor: pointer; border-color: #ffd25a55; }
+.objbar .oleft { margin-left: 6px; padding: 1px 6px; border-radius: 8px; font-size: 11px; background: #12301f; color: #7be08a; white-space: nowrap; }
+.objbar .oleft.tight { background: #3a2f10; color: #ffd25a; }
+.objbar .oleft.late { background: #3b1414; color: #ff6b6b; }
+.mcard { border: 1px solid var(--line, #2a3a55); border-left: 4px solid #7be08a; border-radius: 8px; padding: 9px 11px; margin: 0 0 8px; background: #0f1827; }
+.mcard.st-tight { border-left-color: #ffd25a; } .mcard.st-late { border-left-color: #ff6b6b; }
+.mcard.on { box-shadow: 0 0 0 1px #ffd25a; }
+.mchead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mchead .mpay { margin-left: auto; font-family: ui-monospace, monospace; }
+.mchead .trk { font-size: 10px; letter-spacing: .08em; color: #ffd25a; border: 1px solid #ffd25a66; border-radius: 6px; padding: 0 5px; }
+.msub2 { font-size: 12px; color: var(--dim, #8a9bb5); margin: 2px 0; }
+.mgo { margin: 4px 0; }
+.mtime { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.mcard .mtime .mbar i { background: #7be08a; } .mcard.st-tight .mtime .mbar i { background: #ffd25a; } .mcard.st-late .mtime .mbar i { background: #ff6b6b; }
+.mst { font-size: 11px; color: var(--dim, #8a9bb5); margin: 2px 0 4px; }
+.brief { display: flex; gap: 6px; align-items: baseline; padding: 4px 0; border-top: 1px solid #1b2840; font-size: 12px; }
+.brief b { margin-left: auto; color: #7be08a; } .brief.st-tight b { color: #ffd25a; } .brief.st-late b { color: #ff6b6b; }
+
+/* ---------- Messages ---------- */
+/* inbox messages (msgsHTML); k-gov, k-friend, k-enemy, k-crew colour the left edge by message kind */
+.msg { border: 1px solid #2a3a55; border-left: 4px solid #4de3ff; border-radius: 8px; padding: 8px 11px; margin: 0 0 8px; background: #0f1827; }
+.msg.unread { box-shadow: 0 0 0 1px #4de3ff88; }
+.msg.k-gov { border-left-color: #8ec9ff; } .msg.k-friend { border-left-color: #7be08a; } .msg.k-enemy { border-left-color: #ff6b6b; } .msg.k-crew { border-left-color: #ffd25a; } .msg.k-info { border-left-color: #6b7a96; }
+.msg .mhead { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .msg .mkind { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim, #8a9bb5); }
+.msg .msub { font-weight: 600; margin: 2px 0; } .msg .mbody { font-size: 13px; line-height: 1.4; color: #cfd9ea; }
+
+/* ---------- Ship overview extras ---------- */
+/* ship overview: readiness chips (.ready, .rchip), alert box, stat cards, hold bar and loadout slots (shipOverviewHTML in game.js) */
+.ready { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; margin: 8px 0; }
+.rchip { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 8px; border: 1px solid #2a3a55; border-radius: 8px; background: #0f1827; color: var(--text, #dfe8f7); text-align: left; position: relative; cursor: pointer; font: inherit; }
+.rchip:disabled { cursor: default; opacity: 1; }
+.rchip i { position: absolute; right: 8px; top: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
+.rchip b { font-size: 11px; color: var(--dim, #8a9bb5); font-weight: 600; } .rchip span { font-size: 13px; }
+.alertbox { border-color: #ffd25a66; }
+.statgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 8px 0; }
+.scard { border: 1px solid #2a3a55; border-radius: 8px; padding: 8px 10px; background: #0f1827; } .scard h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim, #8a9bb5); }
+.holdbar { display: flex; height: 9px; border-radius: 5px; overflow: hidden; background: #121b2c; margin: 4px 0; } .holdbar i { display: block; height: 100%; }
+.loadout { display: grid; gap: 8px; } .lgroup { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+.lgroup .lname { width: 100%; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim, #8a9bb5); }
+.lslot { flex: 1 1 150px; text-align: left; padding: 6px 8px; border: 1px solid #2a3a55; border-radius: 8px; background: #0f1827; color: var(--text, #dfe8f7); font: inherit; cursor: pointer; display: flex; flex-direction: column; }
+.lslot small { color: var(--dim, #8a9bb5); font-size: 11px; } .lslot.empty { border-style: dashed; opacity: .8; } .lslot.sel { border-color: #4de3ff; } .lslot:disabled { cursor: default; }
+/* morale factor list, shared bars and compact stat rows */
+.mfac { font-size: 11px; line-height: 1.6; margin: 4px 0; }
+.rrow .mbar { flex: 1; }
+.mob .statgrid { grid-template-columns: 1fr 1fr; }
+.shipstats .rrow, .box .rrow { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 12px; }
+.shipstats .rrow > span:first-child, .box .rrow > span:first-child { min-width: 60px; color: var(--dim, #8a9bb5); }
+.shipstats h2 { margin: 0 0 6px; }
+/* boarding prize screen (prizeHTML) and brawl status tags (brawlHTML) */
+.prize h4.plabel { margin: 10px 0 2px; font: 10px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--dim); }
+.prize .crewline { gap: 8px; } .prize .cbtns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.brmeta { margin: 4px 0; } .armed { font-size: 10px; color: #ff9a4d; border: 1px solid #ff9a4d66; border-radius: 6px; padding: 0 4px; }
+.mob .modal { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+/* ========== 11. Desktop navigation ========== */
+/* On desktop the rail becomes a grouped button bar above the panel, with sub-tabs underneath; same model as the phone rail (renderRail in game.js). */
+/* ---------- Grouped bar and sub-tabs ---------- */
+body:not(.mob) .panelcol .rail { display: flex; gap: 4px; padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 8px 8px 0 0; }
+body:not(.mob) .panelcol .rail .rbtn { flex: 1 1 0; height: 54px; }
+body:not(.mob) .panelcol .rail .rspace { display: none; }
+body:not(.mob) .panelcol .rail .rbtn:hover { color: var(--text); border-color: #3a5a8a; }
+body:not(.mob) .subtabs { display: flex; gap: 4px; padding: 6px 8px; background: var(--bg2); border: 1px solid var(--line); border-top: 0; flex-wrap: wrap; }
+body:not(.mob) .subtabs.single { display: none; }
+body:not(.mob) .subtabs .tab { border: 1px solid var(--line); border-radius: 8px; padding: 7px 14px; background: var(--card); font-size: 12px; }
+body:not(.mob) .subtabs .tab[aria-selected="true"] { color: var(--accent); border-color: var(--accent); background: #0e1c33; }
+body:not(.mob) .subtabs .sclose { display: none; }
+body:not(.mob) .panel { border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; }
+body:not(.mob) .subtabs:not(.single) + .panel { border-top: 0; }
+.top-actions .btn { white-space: nowrap; }
+@media (max-width: 1250px) { body:not(.mob) #gridwrap .legend { display: none; } }
+
+/* ---------- Mission feasibility, rewards and tags ---------- */
+/* mission feasibility strip (feasHTML; f-ok, f-ok2, f-tight, f-late) and faction reward rows (standingHTML) */
+.feas { display: flex; flex-direction: column; gap: 1px; margin: 6px 0; padding: 6px 8px; border-left: 3px solid #7be08a; background: rgba(123,224,138,.08); border-radius: 4px; font-size: 12px; }
+.feas span { color: var(--dim, #8a9bb5); font-size: 11px; }
+.feas.f-ok2 { border-left-color: #8fd0ff; background: rgba(143,208,255,.08); } .feas.f-ok2 b { color: #8fd0ff; } .feas.f-ok b { color: #7be08a; }
+.feas.f-tight { border-left-color: #ffd25a; background: rgba(255,210,90,.09); } .feas.f-tight b { color: #ffd25a; }
+.feas.f-late { border-left-color: #ff6b6b; background: rgba(255,107,107,.09); } .feas.f-late b { color: #ff6b6b; }
+.pchip { padding: 3px 9px; border-radius: 12px; border: 1px solid #2c3a52; background: transparent; color: inherit; cursor: pointer; font-size: 12px; }
+.pchip.on { background: #25476b; border-color: #5aa9ff; }
+.rwd { display: grid; grid-template-columns: 82px 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; margin-top: 4px; border: 1px solid #243046; border-radius: 6px; font-size: 12px; opacity: .65; }
+.rwd.ready { opacity: 1; border-color: #ffd25a; background: rgba(255,210,90,.07); }
+.rwd.got { opacity: .5; }
+.rwd .rl div { line-height: 1.35; }
+.fbar { position: relative; }
+.fbar s { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.35); }
+
+/* mission type tag colours for faction and underworld jobs */
+.mtag.m-factionjob { background: #6a4bd8; color: #fff; }
+.mtag.m-uw, .mtag.m-heist { background: #8b2f4a; color: #fff; }
+
+/* ---------- Updates box (Settings tab; built by updatesHTML() in game.js) ---------- */
+.updnotes { margin: 6px 0; padding: 8px 10px; max-height: 180px; overflow: auto; font-size: 12px; line-height: 1.45;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 6px; color: var(--dim); }
+.updbar { height: 8px; margin: 8px 0 2px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.updbar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .4s; }

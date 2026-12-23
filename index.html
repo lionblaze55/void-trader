@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<!--
+  Void Trader page shell (index.html)
+
+  Purpose: the single HTML page of the game. It holds only the fixed skeleton (top bar, map column, panel column,
+  rail, intro and modal containers). Almost everything inside the skeleton is generated at run time: game.js fills
+  the empty containers by id (listed beside each element below) and routes clicks through the data-act, data-tab
+  and data-view attributes (one delegated click handler in game.js).
+
+  How it fits in: style.css styles it; the scripts at the bottom load in dependency order. Open it straight from
+  disk or any static server. tools/build_single.py inlines everything into one self-contained file, which is what
+  the Android app (android/) and the release download use.
+
+  Layout (top to bottom)
+    1. head: metadata, icon, stylesheet
+    2. top bar (.topbar)
+    3. main layout (.layout): map column, panel column, rail
+    4. intro screen, modal, toast
+    5. scripts
+-->
+<head>
+<!-- encoding and phone viewport (viewport-fit=cover lets the layout use the notch area; the CSS handles safe insets) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- browser UI colour; matches the page background colour in style.css -->
+<meta name="theme-color" content="#05070d">
+<title>Void Trader</title>
+<meta name="description" content="An Elite-style space trading game built from Endless Sky and Naev open data.">
+<!-- inline SVG icon (data URI), so no icon file is needed -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2305070d'/%3E%3Cpath d='M16 5l4 9-4-2-4 2zM9 24l7-6 7 6-7-3z' fill='%234de3ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- ===== 2. TOP BAR ===== -->
+<header class="topbar">
+  <div class="brand">
+    <h1>VOID TRADER</h1>
+    <span class="tag">trade &middot; jump &middot; survive</span>
+  </div>
+  <!-- #stats: status chips (such as credits, fuel and contracts); rebuilt by renderStats() in game.js -->
+  <div class="stats" id="stats" aria-live="polite"></div>
+  <!-- the help button opens the how-to-play modal; #importfile is the hidden file picker behind the "import save" action -->
+  <div class="top-actions">
+    <button class="btn ghost" data-act="help" title="How to play">? How to play</button>
+    <input type="file" id="importfile" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<!-- ===== 3. MAIN LAYOUT ===== -->
+<main class="layout">
+  <!-- map column: view switcher, the two map views, and the info cards below -->
+  <section class="mapcol" aria-label="Navigation">
+    <!-- view switcher: data-view="system" shows #gridwrap, data-view="galaxy" shows #galwrap; #syslabel shows the current system, day and wanted stars -->
+    <div class="viewbar">
+      <div class="seg" role="tablist" aria-label="Main view">
+        <button class="segbtn" role="tab" data-view="system" aria-selected="true">Local system</button>
+        <button class="segbtn" role="tab" data-view="galaxy" aria-selected="false">Galaxy map</button>
+      </div>
+      <span class="syslabel" id="syslabel"></span>
+    </div>
+
+    <!-- local system view (default). #grid is the canvas drawn by game.js; the buttons use data-act gzoomin, gzoomout
+         and gcenter. #dockbanner shows when a port is in range, #objbar the current contract objective, #navctl the
+         auto-navigation buttons. The legend here is static and lists the colours of map objects. -->
+    <div class="mapwrap" id="gridwrap">
+      <canvas id="grid" aria-label="Local system grid. Click objects to target them or empty space to fly there. Arrow keys move."></canvas>
+      <div class="mapctl">
+        <button class="btn sm" data-act="gzoomin" aria-label="Zoom in">+</button>
+        <button class="btn sm" data-act="gzoomout" aria-label="Zoom out">&minus;</button>
+        <button class="btn sm" data-act="gcenter" aria-label="Center on my ship">&#9678;</button>
+      </div>
+      <div class="dockbanner" id="dockbanner" hidden></div>
+      <div class="objbar" id="objbar" hidden></div>
+      <div class="navctl" id="navctl"></div>
+      <div class="legend"><span style="--c:#4de3ff">spaceport</span><span style="--c:#ffb84d">survey</span><span style="--c:#ff5d5d">pirate</span><span style="--c:#5aa9ff">patrol</span><span style="--c:#ff9a4d">warship</span><span style="--c:#7be08a">trader</span><span style="--c:#c08bff">signal</span></div>
+    </div>
+
+    <!-- galaxy map view (hidden until selected). #map is the canvas; zoom buttons use data-act zoomin, zoomout and
+         recenter. #legend is filled by game.js with faction colours. -->
+    <div class="mapwrap" id="galwrap" hidden>
+      <canvas id="map" aria-label="Galaxy map. Click a system to select it."></canvas>
+      <div class="mapctl">
+        <button class="btn sm" data-act="zoomin" aria-label="Zoom in">+</button>
+        <button class="btn sm" data-act="zoomout" aria-label="Zoom out">&minus;</button>
+        <button class="btn sm" data-act="recenter" aria-label="Center on my ship">&#9678;</button>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <!-- #sel: details of the selected system (galaxy view); #acts: action bar for the local view (renderSel and renderActs in game.js) -->
+    <div class="selcard" id="sel" hidden></div>
+    <div class="selcard" id="acts"></div>
+  </section>
+
+  <!-- panel column: sub-tabs and the main content panel. #subtabs holds the tab buttons of the section chosen in
+       #rail; #panel holds that tab's content. All of it is generated by game.js (renderRail and the per-tab HTML functions). -->
+  <section class="panelcol" aria-label="Ship and port services">
+    <div class="subtabs" id="subtabs"></div>
+    <div class="panel" id="panel" role="tabpanel"></div>
+  </section>
+  <!-- #rail: section buttons (icon rail on phones, grouped bar on desktop); filled by renderRail() in game.js, which also moves it between this spot and the panel column -->
+  <nav class="rail" id="rail" aria-label="Sections"></nav>
+</main>
+
+<!-- ===== 4. INTRO, MODAL, TOAST ===== -->
+<!-- #intro: full-screen new-game screen (captain name, path, skills, starter ship), filled by renderIntro() -->
+<div class="intro" id="intro" hidden></div>
+
+<!-- modal dialog: #overlay is the dimmed backdrop and #modal the dialog box; openModal() in game.js fills it and shows it (battles, events, confirmations, help) -->
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" id="modal" role="dialog" aria-modal="true" tabindex="-1"></div>
+</div>
+<!-- #toast: short pop-up message, shown by toast() in game.js -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ===== 5. SCRIPTS ===== -->
+<!-- Plain scripts, no modules, so the order is the dependency order. Each sets a global:
+     data/content.js -> window.CONTENT (hand-written content tables)
+     data/sfx.js -> window.SFX_DATA (embedded sound clips)
+     data/music.js -> window.MUSIC_TRACKS (optional music files)
+     audio.js -> window.VTAudio (sound engine; uses the two above)
+     data/game.js -> generated world data (systems, planets, ships, outfits, commodities)
+     game.js -> the game itself; reads all of the above and builds the UI -->
+<script src="data/content.js"></script>
+<script src="data/sfx.js"></script>
+<script src="data/music.js"></script>
+<script src="audio.js"></script>
+<script src="data/game.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
