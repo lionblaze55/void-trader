@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Void Trader Android wrapper: one full-screen WebView activity that runs assets/index.html (the single-file
+     build of the game). versionCode, versionName and the SDK levels come from apktool.yml.
+     INTERNET is used by the in-game updater (GitHub API and the release download);
+     REQUEST_INSTALL_PACKAGES lets it hand a downloaded update to the system installer;
+     VTFiles serves that downloaded APK to the installer through a content:// URI. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.voidtrader.game">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:allowBackup="true"
+        android:hardwareAccelerated="true" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
+        <activity android:name="com.voidtrader.game.MainActivity" android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+            android:launchMode="singleTask" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <provider android:name="com.voidtrader.game.VTFiles" android:authorities="com.voidtrader.game.files"
+            android:exported="false" android:grantUriPermissions="true"/>
+    </application>
+</manifest>

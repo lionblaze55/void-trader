@@ -1,0 +1,46 @@
+# Changelog
+
+## 1.12.0
+
+- The source is on GitHub now: lionblaze55/void-trader. The repository was rebuilt from the 1.11.4 release, with art credits for every image in `ASSET-CREDITS.csv`.
+- New in-game updater under Menu › Settings › Updates. It checks GitHub for a new release when the game starts (at most twice a day, and you can turn it off), shows what changed, and in the Android app downloads and installs the update for you. The web version doesn't need it.
+- Links in the Android app (credits, GitHub) open in your browser instead of replacing the game.
+- Website with a wiki, and the game itself is playable in the browser at https://lionblaze55.github.io/void-trader/play/.
+- The Android app is signed with a new key. If you have 1.11.4 installed, export your save, uninstall it, install 1.12.0 and import the save. Future updates install over the top.
+- Images are stored as WebP, which makes the download smaller.
+
+## 1.11.4
+
+- First Android app: the game in a full-screen WebView. Back closes dialogs, Export save opens the share sheet, Import save opens the file picker, and the game saves when you switch away.
+
+## 1.11.3
+
+- Contract time estimates now count the flying inside each system, not just the jumps, so "reachable" really means reachable. Deadlines are generated from the same numbers.
+
+## 1.11.2
+
+- The code was sorted into numbered sections by topic and documented throughout. No gameplay changes.
+
+## 1.11.1
+
+- Fixed a money loop: goods bought in a port now sell back there at a wide spread.
+- Underworld pay trimmed, and runs to lawless ports pay less since there's no customs risk.
+
+## 1.11.0
+
+- Underworld: ports with a black market have a fixer offering smuggling runs, drops, heists and big runs. They raise your pirate standing, but customs can catch you, and every job adds heat.
+
+## 1.10.x
+
+- Standing became its own tab, with four tiers per faction (Associate, Trusted, Ally, Exalted) and rewards to claim: money, faction hulls, unique weapons and a flagship. Faction agents offer special contracts.
+- 36 new faction variant ships and 13 unique faction weapons.
+- Ships turn to face the way they're flying.
+- The news wire was removed.
+
+## 1.9.x
+
+- Port services gathered into one group: Market, Outfitter, Shipyard, Dealers and Bar.
+- Job offers show whether you can make the deadline.
+- Jettison cargo from the Ship tab, and move cargo to and from captured ships.
+- Sell-all buttons, scanner entries you can click to fly to, engineering part upgrades, and talking pirates down with Diplomacy.
+- Double-click anything on the grid to go there, land, jump or hail.

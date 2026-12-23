@@ -1,0 +1,23 @@
+!!brut.androlib.meta.MetaInfo
+apkFileName: void-trader.apk
+compressionType: false
+doNotCompress:
+- png
+- arsc
+isFrameworkApk: false
+packageInfo:
+  forcedPackageId: '127'
+  renameManifestPackage: null
+sdkInfo:
+  minSdkVersion: '21'
+  targetSdkVersion: '34'
+sharedLibrary: false
+sparseResources: false
+usesFramework:
+  ids:
+  - 1
+  tag: null
+version: 2.10.0
+versionInfo:
+  versionCode: '11200'
+  versionName: 1.12.0
