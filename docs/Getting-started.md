@@ -41,5 +41,8 @@ you can go; refuel at any spaceport.
   X stops the autopilot and Shift+A turns auto-management on or off.
 - **How to play** in the top bar (or Menu) opens the in-game guide.
 
+Settings › Motion turns the animations down (Reduced keeps only gliding ships and sliding bars) or
+off, which also saves battery on a phone.
+
 On Android, Back closes the open dialog. With nothing open it sends the game to the background
 without quitting.

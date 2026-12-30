@@ -62,7 +62,7 @@
   // ---------- Game constants and tuning knobs ----------
 
   /** This build's version. Keep it equal to the Android versionName and the GitHub release tag (without the v). */
-  const VT_VERSION = '1.12.0';
+  const VT_VERSION = '1.13.0';
   /** GitHub repository that releases are published to; the updater reads its latest release. */
   const VT_REPO = 'lionblaze55/void-trader';
 
@@ -2183,6 +2183,7 @@
       ap.path = np; ap.i = 0;
     }
     const p = ap.path[ap.i++];
+    lastApStep = performance.now();
     S.hd = Math.atan2(p.y - S.pos.y, p.x - S.pos.x);
     S.pos = { x: p.x, y: p.y };
     const ok = advance(1);
@@ -2194,7 +2195,7 @@
       if (th) th();
       return;
     }
-    apTimer = setTimeout(apStep, 65);
+    apTimer = setTimeout(apStep, apMs());
   }
 
   // ---------- Landing and taking off ----------
@@ -2241,6 +2242,7 @@
     if (isMob()) setPanel(false);
     sfx('takeoff');
     if (PORT_TABS.includes(tab)) tab = 'scanner';
+    animFx('ping', S.pos.x, S.pos.y, 1100);
     if (!quiet) addLog('Took off.');
     save(); renderAll();
   }
@@ -2278,6 +2280,9 @@
     sfx('jumpin');
     addLog('Jumped ' + from + ' → ' + to + ' (' + days + ' day' + (days > 1 ? 's' : '') + ').');
     enterSystem(to, entryFor(to, from));
+    if (animOn()) { animSystem(); mapJump = { from, to, t0: performance.now() }; animKick(); }
+    animFx('warp', S.pos.x, S.pos.y, 900, govColor(SYS[to].gov));
+    animFx('ping', S.pos.x, S.pos.y, 1300);
     incidentDays(days);
     selected = to;
     cancelAp();
@@ -2388,6 +2393,7 @@
     const com = heavy ? 'Heavy Metals' : 'Metal';
     const tons = Math.min(cargoFree(), rint(2, 5) + partSum('mine'));
     S.cargo[com] = (S.cargo[com] || 0) + tons;
+    animFx('sparks', p.x, p.y, 750, heavy ? '#ffd27a' : '#ffb07a');
     let msg = 'Mined ' + tons + ' t of ' + com + '.';
     if (rand() < 0.12) {
       const d = Math.round(hullMax() * 0.03);
@@ -5160,7 +5166,7 @@
    *
    * Returns a bag of closures (including getters for S, L and enc). Not used by the game itself.
    */
-  window.__vtDebug = () => ({ barPatrons, offerFor, autoNav, transitTicks, transitDays, plotRoute, buy, sell, blackMarket, uwBoard, uwAccept, uwHTML, heistAct, startHeist, uwDockCheck, uwUnits, contraband, customsCheck, checkDeliveries, rewardsFor, claimReward, standingHTML, tierOf, variantsOf, PART, enhance, talkPirate, sellAllCargo, scanGo, barRecruits, jettison, prizeStow, prizeSwapShortfall, makePrize, prizeHTML, holdHTML, feasibility, outfitterHTML, dealersHTML, buyPartTo, cellScreen: (x, y) => { const c = gview.cell, cw = camWorld(), r = gc.getBoundingClientRect(); return { x: r.left + GW / 2 + (x - cw.x) * c, y: r.top + GH / 2 + (y - cw.y) * c }; }, land, hullMax, ruin, defeat, makeSlots, btDisable, isDisabled, moraleDay, moraleTarget, moraleFactors, feast, issueSpice, bonusPay, checkMutiny, mutinyEnd, addMsg, msgDay, msgAct, msgMission, crewPetition, missionsHTML, shipOverviewHTML, msgsHTML, cleanMsgs, missionState, S, L, get enc() { return enc; }, addNpc, spawnNpcs, enterSystem, isLawful, sectorDepth, deckHit, deckLayout, ensureDeck, startBrawl, startEncounter, advance, newCrew, powerCap, powerDraw, groupEff, hireCrew, barRecruits, payWages, crewCap, sysSt, renderAll, selectRoom: (id) => { deckSel = id; renderPanel(); }, brawlAct, deckRepairCost, doRepair, assignPost, craft, grantMats, useItem, useDrug, buyDrug, sellDrug, customsCheck, customsAct, runIncident, incidentOutcome, makeIncident, frontAt, frontDays, frontResolve, frontKill, genFronts, worldInit, autoManage, minCrew, manning, hireHands, wearDays, frontOffer, supplyFront, breakDown, buyGear, sanitizeSave, gearHTML, toggleAuto, drugBuy, contraband, applyPreset, priceAt, victory, makePirateEnc, brawlEnd, sellSlave, startBrawl, mkFoes, craftChance, craftFail, hailNpc2, persona, makeShipDeal, makePrize, prizeAct, slaveDays, slaveBreak, pickpocket, stealShip, stealChance, swapToShip, brawlRecent, startExpedition, xGo, xSearch, xUnlock, xBack, xFinish, genExpedition, stashBury, stashDig, stashSettle, passTime, addExtraWrecks, buyMul, sellMul, jumpDays, jumpFuel, cargoCap, SYS, SHIPS, COM_NAMES, REFUEL_PRICE, dist });   // for tests
+  window.__vtDebug = () => ({ drawMap, setAnimLevel, vis, gfx, trails, flyTo, doJump, drawGrid, barPatrons, offerFor, autoNav, transitTicks, transitDays, plotRoute, buy, sell, blackMarket, uwBoard, uwAccept, uwHTML, heistAct, startHeist, uwDockCheck, uwUnits, contraband, customsCheck, checkDeliveries, rewardsFor, claimReward, standingHTML, tierOf, variantsOf, PART, enhance, talkPirate, sellAllCargo, scanGo, barRecruits, jettison, prizeStow, prizeSwapShortfall, makePrize, prizeHTML, holdHTML, feasibility, outfitterHTML, dealersHTML, buyPartTo, cellScreen: (x, y) => { const c = gview.cell, cw = camWorld(), r = gc.getBoundingClientRect(); return { x: r.left + GW / 2 + (x - cw.x) * c, y: r.top + GH / 2 + (y - cw.y) * c }; }, land, hullMax, ruin, defeat, makeSlots, btDisable, isDisabled, moraleDay, moraleTarget, moraleFactors, feast, issueSpice, bonusPay, checkMutiny, mutinyEnd, addMsg, msgDay, msgAct, msgMission, crewPetition, missionsHTML, shipOverviewHTML, msgsHTML, cleanMsgs, missionState, S, L, get enc() { return enc; }, addNpc, spawnNpcs, enterSystem, isLawful, sectorDepth, deckHit, deckLayout, ensureDeck, startBrawl, startEncounter, advance, newCrew, powerCap, powerDraw, groupEff, hireCrew, barRecruits, payWages, crewCap, sysSt, renderAll, selectRoom: (id) => { deckSel = id; renderPanel(); }, brawlAct, deckRepairCost, doRepair, assignPost, craft, grantMats, useItem, useDrug, buyDrug, sellDrug, customsCheck, customsAct, runIncident, incidentOutcome, makeIncident, frontAt, frontDays, frontResolve, frontKill, genFronts, worldInit, autoManage, minCrew, manning, hireHands, wearDays, frontOffer, supplyFront, breakDown, buyGear, sanitizeSave, gearHTML, toggleAuto, drugBuy, contraband, applyPreset, priceAt, victory, makePirateEnc, brawlEnd, sellSlave, startBrawl, mkFoes, craftChance, craftFail, hailNpc2, persona, makeShipDeal, makePrize, prizeAct, slaveDays, slaveBreak, pickpocket, stealShip, stealChance, swapToShip, brawlRecent, startExpedition, xGo, xSearch, xUnlock, xBack, xFinish, genExpedition, stashBury, stashDig, stashSettle, passTime, addExtraWrecks, buyMul, sellMul, jumpDays, jumpFuel, cargoCap, SYS, SHIPS, COM_NAMES, REFUEL_PRICE, dist });   // for tests
 
   /**
    * Redraw everything: stats, selection, action bar, side panel, banner, objective bar, galaxy map,
@@ -10131,15 +10137,16 @@
     const hullPct = Math.round(hullFrac() * 100);
     const lowFuel = S.fuel < jumpFuel();
     $('#stats').innerHTML =
-      chip('Credits', '<span class="amber">' + fmt(S.credits) + '</span>') +
+      chip('Credits', '<span class="amber cr">' + fmt(S.credits) + '</span>') +
       chip('Day', S.day) +
       chip('Fuel', fmt(S.fuel) + '/' + fmt(fuelCap()) + ' <span class="dim">(' + Math.floor(S.fuel / jumpFuel()) + ' jumps)</span>',
-        '<div class="bar"><i class="' + (lowFuel ? 'low' : '') + '" style="width:' + fuelPct + '%"></i></div>') +
+        '<div class="bar"><i data-k="fuel" class="' + (lowFuel ? 'low' : '') + '" style="width:' + fuelPct + '%"></i></div>') +
       chip('Hold', cargoUsed() + '/' + cargoCap() + ' t') +
-      chip('Hull', hullPct + '%', '<div class="bar"><i class="hull ' + (hullPct < 35 ? 'low' : '') + '" style="width:' + hullPct + '%"></i></div>') +
+      chip('Hull', hullPct + '%', '<div class="bar"><i data-k="hull" class="hull ' + (hullPct < 35 ? 'low' : '') + '" style="width:' + hullPct + '%"></i></div>') +
       chip('Ship', esc(S.ship)) +
       chip('Rank', rank()) + trackerChip() +
       (S.wanted ? chip('Wanted', '<span class="bad">' + '★'.repeat(S.wanted) + '</span>') : '');
+    slideBars($('#stats')); countCredits();
   }
 
   /**
@@ -10250,6 +10257,7 @@
     else if (tab === 'settings') el.innerHTML = settingsHTML();
     else el.innerHTML = logHTML();
     el.scrollTop = keepScroll;
+    panelIn(el);
   }
 
   /** HTML box showing the docked planet and system with a Take off button (data-act takeoff). */
@@ -10681,6 +10689,11 @@
       '<button class="btn sm" data-act="export">Export save</button><button class="btn sm" data-act="import">Import save</button></div></div>';
     h += '<div class="box"><b>Game</b><div class="buy" style="margin-top:6px"><button class="btn sm" data-act="help">How to play</button><button class="btn sm" data-act="about">Credits</button></div></div>';
     h += '<div class="box"><b>Layout</b><div class="note">On phones and small windows the game switches to a compact layout with an icon rail. Choose which side the rail sits on.</div><div class="buy" style="margin-top:6px"><button class="btn sm" data-act="railside">Rail on the ' + (railSide === 'left' ? 'left' : 'right') + ' (tap to switch)</button></div></div>';
+    h += '<div class="box"><b>Motion</b><div class="note">' +
+      { full: 'Full: ships glide and leave ion trails, jumps, hits and pings are animated, and the menus ease in.',
+        reduced: 'Reduced: ships and map markers glide and bars slide. Nothing else moves on its own.',
+        off: 'Off: everything redraws instantly.' }[animLevel] + '</div><div class="buy">' +
+      ANIM_LEVELS.map((l) => '<button class="btn sm' + (l === animLevel ? ' sel' : '') + '" data-act="animlvl" data-v="' + l + '" aria-pressed="' + (l === animLevel) + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join('') + '</div></div>';
     h += updatesHTML();
     h += '<div class="box"><b>Difficulty</b><div class="note">Normally, a mutiny, a lost brawl, an arrest or a wrecked ship can leave you alive but stripped of nearly everything, so buried stashes are your safety net. Ironman makes ship destruction final.</div><div class="buy" style="margin-top:6px"><button class="btn sm' + (S.iron ? ' danger' : '') + '" data-act="ironman">' + (S.iron ? 'Ironman: ON (death is final)' : 'Ironman: off (setbacks are survivable)') + '</button></div></div>';
     h += '<div class="box"><b>Career</b><div class="buy" style="margin-top:6px"><button class="btn sm danger" data-act="newgame-confirm">Abandon career &amp; restart…</button></div></div>';
@@ -10888,10 +10901,10 @@
    * @param max - maximum value; 0 gives an empty bar
    * @param cls - CSS class of the fill element (e.g. 'sh', 'hu', 'hu low')
    */
-  function bar(label, cur, max, cls) {
+  function bar(label, cur, max, cls, key) {
     const pct = max > 0 ? clamp(cur / max * 100, 0, 100) : 0;
     return '<div class="hp"><div class="lbl"><span>' + label + '</span><span>' + fmt(Math.max(0, cur)) + ' / ' + fmt(max) + '</span></div>' +
-      '<div class="track"><div class="' + cls + '" style="width:' + pct + '%;height:100%"></div></div></div>';
+      '<div class="track"><div class="' + cls + '"' + (key ? ' data-k="' + key + '"' : '') + ' style="width:' + pct + '%;height:100%"></div></div></div>';
   }
 
   /**
@@ -10929,10 +10942,10 @@
     let h = '<h2>' + esc(enc.title || 'Pirates!') + '</h2><p>' + esc(enc.msg) + '</p>' +
       '<div class="btfield"><div class="btme">' + (myImg ? '<img src="' + esc(myImg) + '" alt="">' : '<em>▲</em>') + '<span>You</span></div>' + cells + '</div>' +
       '<div class="btpanes"><div class="btpane foe"><div class="mono nm">' + esc(npc ? npc.name : e.name) + '</div>' +
-      bar('Shields', e.shields, e.shieldsMax, 'sh') + bar('Hull', e.hull, e.hullMax, 'hu' + (e.hull < e.hullMax * 0.5 ? ' low' : '')) +
+      bar('Shields', e.shields, e.shieldsMax, 'sh', 'e-sh') + bar('Hull', e.hull, e.hullMax, 'hu' + (e.hull < e.hullMax * 0.5 ? ' low' : ''), 'e-hu') +
       '<div class="sysrow">' + sysMeter('WPN', e.sys.weapons) + sysMeter('ENG', e.sys.engines) + sysMeter('CRW', e.sys.crew) + '</div></div>' +
       '<div class="btpane"><div class="mono nm">' + esc(S.ship) + '</div>' +
-      bar('Shields', enc.me.shields, shieldMax(), 'sh') + bar('Hull', S.hull, hullMax(), 'hu' + (hullFrac() < 0.4 ? ' low' : '')) +
+      bar('Shields', enc.me.shields, shieldMax(), 'sh', 'm-sh') + bar('Hull', S.hull, hullMax(), 'hu' + (hullFrac() < 0.4 ? ' low' : ''), 'm-hu') +
       '<div class="sysrow">' + sysMeter('WPN', bt.meSys.weapons) + sysMeter('ENG', bt.meSys.engines) + sysMeter('CRW', bt.meSys.crew) + '</div></div></div>';
     h += '<div class="combatlog">' + (enc.done ? esc(enc.result || '') : bt.log.map(esc).join('<br>') || 'Choose a target and an action.') + '</div>';
     // finished fight: prize screen and Continue button only
@@ -11057,6 +11070,7 @@
     // show locked; style as a battle screen for fights
     openModal(h, true);
     $('#modal').classList.toggle('battle', enc.type === 'pirate' || enc.type === 'brawl');
+    if (enc.type === 'pirate') battleFx();
   }
 
   // ---------- Help, About and new game ----------
@@ -11428,10 +11442,11 @@
       const path = plotRoute(here, selected);
       if (path && path.length) {
         ctx.strokeStyle = 'rgba(255,184,77,.95)'; ctx.lineWidth = 2.4; ctx.setLineDash([6, 4]);
+        if (animFull()) ctx.lineDashOffset = -performance.now() / 45;
         ctx.beginPath();
         let [px, py] = toScreen(SYS[here].x, SYS[here].y); ctx.moveTo(px, py);
         path.forEach((n) => { const [x, y] = toScreen(SYS[n].x, SYS[n].y); ctx.lineTo(x, y); });
-        ctx.stroke(); ctx.setLineDash([]);
+        ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
       }
     }
     // thicker dotted route to the active contract's destination
@@ -11461,7 +11476,7 @@
       ctx.beginPath(); ctx.arc(x, y, r0, 0, 6.2832); ctx.fill();
       const isHere = n === here, isSel = n === selected, isNb = SYS[here].links.includes(n);
       if (isNb && !isHere) { ctx.strokeStyle = 'rgba(77,227,255,.9)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y, r0 + 3, 0, 6.2832); ctx.stroke(); }
-      if (isHere) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r0 + 5, 0, 6.2832); ctx.stroke(); }
+      if (isHere && !mapJump) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r0 + 5 + (animFull() ? Math.sin(performance.now() / 500) * 1.2 : 0), 0, 6.2832); ctx.stroke(); }
       if (isSel) { ctx.strokeStyle = '#ffb84d'; ctx.lineWidth = 2; ctx.strokeRect(x - r0 - 5, y - r0 - 5, 2 * r0 + 10, 2 * r0 + 10); }
       // pulsing ring and symbol for war/pirate fronts
       const fr = frontAt(n);
@@ -11486,6 +11501,7 @@
         ctx.fillText(n, x + r0 + 6, y);
       }
     }
+    mapJumpDraw(ctx, performance.now());
   }
 
   /**
@@ -11569,6 +11585,398 @@
   $('#legend').innerHTML = ['republic', 'syndicate', 'coalition', 'hai', 'wanderer', 'successor', 'bunrodea', 'avgi', 'korath', 'pirate']
     .map((g) => '<span style="--c:' + FAC[g].color + '">' + FAC[g].name + '</span>').join('');
 
+  // ---------- Animation ----------
+  //
+  // Everything that moves on its own: ships gliding between grid cells instead of jumping, ion
+  // trails and engine glow, hyperspace arrivals, sensor pings, mining sparks, animated gunfire,
+  // twinkling stars and turning jump rings, the ship flying lanes on the galaxy map, and the UI
+  // touches (battle hits, credit count-ups, sliding bars, dialogs and tabs easing in).
+  //
+  // The player picks a level in Settings › Motion, stored per device (not in the save):
+  //   full     everything above
+  //   reduced  ships and map markers glide and bars slide, nothing else moves on its own
+  //   off      the original instant redraws
+  // A device that asks for reduced motion starts at reduced.
+  //
+  // Game state is never changed here: drawGrid() and drawMap() ask vpos() where to draw a ship this
+  // frame, and animFrame() keeps redrawing while something is in motion (always, at a lower rate,
+  // on full, for the ambient effects).
+
+  /** localStorage key for the motion level. */
+  const ANIM_KEY = 'voidtrader.anim';
+  /** Motion levels in the order the Settings button cycles through them. */
+  const ANIM_LEVELS = ['full', 'reduced', 'off'];
+  /** Current motion level: 'full', 'reduced' or 'off'. */
+  let animLevel = (() => {
+    try { const v = localStorage.getItem(ANIM_KEY); if (ANIM_LEVELS.includes(v)) return v; } catch (e) { /* private mode */ }
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
+  })();
+  /** True unless motion is off: ships glide and bars slide. */
+  const animOn = () => animLevel !== 'off';
+  /** True on full motion: trails, effects, ambient animation and UI motion. */
+  const animFull = () => animLevel === 'full';
+
+  /** Time for a ship to cross one cell on a manual move (ms). Autopilot steps take apMs(). */
+  const MOVE_MS = 150;
+  /** Autopilot step interval (ms): slower with motion on, so the glide reads as flight. */
+  const apMs = () => (animOn() ? 95 : 65);
+  /** How long an ion trail point lasts (ms). */
+  const TRAIL_MS = 950;
+  /** Ambient redraw interval on full motion (ms): about 30 frames a second, 15 behind a dialog. */
+  const AMBIENT_MS = 33;
+
+  /**
+   * Drawn state of each ship on the grid, keyed 'me' or 'npc:<id>': current x, y (cells, fractional),
+   * hd (radians), the tween from fx,fy to tx,ty starting at t0 for dur ms (lin = constant speed, used
+   * while the autopilot chains steps), born (first drawn, for the fade-in), seen (last drawn), and for
+   * the player sc (drawn scale, shrinks when docked).
+   */
+  const vis = new Map();
+  /** Ion trail points per ship key: [{x, y, t}] in cells, newest last. */
+  const trails = new Map();
+  /** One-off grid effects: {t: 'warp'|'ping'|'sparks', x, y, t0, dur, col}. */
+  const gfx = [];
+  /** First time each patrol shot (an L.shots entry) was drawn, for the travelling bolt. */
+  const shotSeen = new WeakMap();
+  /** System the vis and trail state belongs to; a new system clears it. */
+  let visSys = null;
+  /** Set by drawGrid() when something is mid-motion and the next frame must be drawn. */
+  let animBusy = false;
+  /** Galaxy-map jump glide: {from, to, t0} while the map marker flies a lane. */
+  let mapJump = null;
+  /** Time of the last autopilot step, so vpos() can keep chained steps at constant speed. */
+  let lastApStep = 0;
+  let animRaf = 0, lastAmbient = 0;
+
+  /** Apply the motion level to the page: body.anim-full / anim-reduced / anim-off drive the CSS. */
+  function applyAnimClass() {
+    ANIM_LEVELS.forEach((l) => document.body.classList.toggle('anim-' + l, l === animLevel));
+  }
+  applyAnimClass();
+
+  /** Change the motion level, save it on this device and redraw. */
+  function setAnimLevel(v) {
+    animLevel = ANIM_LEVELS.includes(v) ? v : 'full';
+    try { localStorage.setItem(ANIM_KEY, animLevel); } catch (e) { /* private mode */ }
+    applyAnimClass();
+    vis.clear(); trails.clear(); gfx.length = 0; mapJump = null;
+    requestGridDraw(); animKick();
+  }
+
+  /** Make sure the animation loop is running (it stops itself when nothing needs it). */
+  function animKick() {
+    if (!animRaf && animOn() && !document.hidden) animRaf = requestAnimationFrame(animFrame);
+  }
+
+  /**
+   * One animation frame: redraw the visible view if something is moving, or (on full) at the
+   * ambient rate, then schedule the next frame while needed.
+   */
+  function animFrame(now) {
+    animRaf = 0;
+    if (!S || !animOn() || document.hidden) return;
+    const amb = animFull() && now - lastAmbient >= (enc ? AMBIENT_MS * 2 : AMBIENT_MS);
+    if (mainView === 'system') {
+      if (animBusy || amb) { lastAmbient = now; drawGrid(); }
+    } else if (mapJump || amb) { lastAmbient = now; drawMap(); }
+    if (animBusy || mapJump || animFull()) animKick();
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { lastAmbient = 0; animKick(); } });
+
+  /**
+   * Where to draw a ship this frame. Starts a glide when its cell changes and eases its heading
+   * toward the new one; snaps on moves of more than two cells (landing, teleports, a new system).
+   *
+   * @param key - 'me' or 'npc:<id>'
+   * @param x - real cell x
+   * @param y - real cell y
+   * @param hd - real heading (radians)
+   * @param now - frame time (ms)
+   * @returns the vis entry (x, y, hd are what to draw; a is the fade-in alpha)
+   */
+  function vpos(key, x, y, hd, now) {
+    let v = vis.get(key);
+    if (!v) { v = { x, y, hd: hd || 0, fx: x, fy: y, tx: x, ty: y, t0: now, dur: 1, born: now, last: now, sc: 1 }; vis.set(key, v); }
+    if (v.tx !== x || v.ty !== y) {
+      if (Math.max(Math.abs(x - v.x), Math.abs(y - v.y)) > 2.5) { v.x = v.fx = v.tx = x; v.y = v.fy = v.ty = y; v.dur = 1; v.t0 = now; trails.delete(key); }
+      else {
+        // chained autopilot steps glide at constant speed: each step lasts as long as the gap since the
+        // last one (a touch longer, so the ship never stops between cells while the turn is processed)
+        const gap = now - v.t0;
+        v.fx = v.x; v.fy = v.y; v.tx = x; v.ty = y; v.lin = now - lastApStep < 260;
+        v.dur = v.lin ? (gap > 40 && gap < 260 ? gap : apMs()) * 1.08 : MOVE_MS;
+        // the glide starts from where the ship was last drawn, at the time it was drawn there, so the
+        // first frame of the new step already moves
+        v.t0 = v.lin ? Math.max(v.last, now - 34) : now;
+      }
+    }
+    const k = clamp((now - v.t0) / v.dur, 0, 1), e = v.lin ? k : 1 - (1 - k) * (1 - k);
+    v.x = v.fx + (v.tx - v.fx) * e; v.y = v.fy + (v.ty - v.fy) * e;
+    const d = ((((hd || 0) - v.hd) % 6.2832) + 9.4248) % 6.2832 - 3.1416;
+    v.hd += Math.abs(d) < 0.01 ? d : d * Math.min(1, (now - v.last) / 1000 * 14);
+    v.a = clamp((now - v.born) / 280, 0, 1);
+    v.moving = k < 1;
+    v.last = v.seen = now;
+    if (v.moving || Math.abs(d) >= 0.01 || v.a < 1) animBusy = true;
+    return v;
+  }
+
+  /** Start a one-off grid effect at cell (x, y). Full motion only. */
+  function animFx(t, x, y, dur, col) {
+    if (!animFull()) return;
+    gfx.push({ t, x, y, t0: performance.now(), dur, col });
+    animKick();
+  }
+
+  /** Clear per-system animation state when the grid shows a different system. */
+  function animSystem() {
+    if (L && visSys !== L.sys) { vis.clear(); trails.clear(); gfx.length = 0; visSys = L.sys; }
+  }
+
+  /** Forget ships that haven't been drawn for two seconds (gone from sensors or destroyed). */
+  function animPrune(now) {
+    vis.forEach((v, k) => { if (now - v.seen > 2000) { vis.delete(k); trails.delete(k); } });
+  }
+
+  /**
+   * Add a point to a ship's ion trail, behind its engines, while it moves. Full motion only.
+   *
+   * @param key - ship key
+   * @param v - its vis entry
+   * @param back - distance from the centre to the engines, in cells
+   */
+  function trailPush(key, v, back, now) {
+    if (!animFull()) return;
+    let tr = trails.get(key);
+    if (!tr) { tr = []; trails.set(key, tr); }
+    while (tr.length && now - tr[0].t > TRAIL_MS) tr.shift();
+    if (!v.moving) return;
+    const x = v.x - Math.cos(v.hd) * back, y = v.y - Math.sin(v.hd) * back, l = tr[tr.length - 1];
+    if (!l || Math.hypot(l.x - x, l.y - y) > 0.04) tr.push({ x, y, t: now });
+  }
+
+  /**
+   * Draw a ship's ion trail: a soft wide glow and a bright core, both fading and thinning with age.
+   * Drawn additively so crossing trails brighten.
+   */
+  function trailDraw(ctx, key, col, sx, sy, c, now) {
+    const tr = trails.get(key);
+    if (!tr || tr.length < 2) return;
+    if (now - tr[tr.length - 1].t < TRAIL_MS) animBusy = true;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.strokeStyle = col;
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 1; i < tr.length; i++) {
+        const f = 1 - (now - tr[i].t) / TRAIL_MS;
+        if (f <= 0) continue;
+        ctx.globalAlpha = pass ? f * 0.85 : f * 0.22;
+        ctx.lineWidth = (pass ? 0.07 : 0.26) * c * (0.35 + 0.65 * f);
+        ctx.beginPath(); ctx.moveTo(sx(tr[i - 1].x), sy(tr[i - 1].y)); ctx.lineTo(sx(tr[i].x), sy(tr[i].y)); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  /** Engine glow at a ship's stern: bright and flickering under way, a faint ember at rest. */
+  function engineGlow(ctx, px, py, v, back, col, c, now) {
+    if (!animFull()) return;
+    const ex = px - Math.cos(v.hd) * back * c, ey = py - Math.sin(v.hd) * back * c;
+    const f = v.moving ? 0.75 + 0.25 * Math.sin(now / 37 + px) : 0.28 + 0.06 * Math.sin(now / 400 + px);
+    const r = c * (v.moving ? 0.34 : 0.2);
+    const g = ctx.createRadialGradient(ex, ey, 0, ex, ey, r);
+    g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = f * (v.a == null ? 1 : v.a);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, r, 0, 6.2832); ctx.fill();
+    ctx.restore();
+  }
+
+  /**
+   * Draw the one-off effects and drop finished ones:
+   *   warp    hyperspace arrival: streaks rushing in, a flash and an expanding ring
+   *   ping    sensor sweep out to sensor range
+   *   sparks  mining debris flying out of a field
+   */
+  function fxDraw(ctx, sx, sy, c, now) {
+    for (let i = gfx.length - 1; i >= 0; i--) {
+      const f = gfx[i], k = (now - f.t0) / f.dur;
+      if (k >= 1) { gfx.splice(i, 1); continue; }
+      animBusy = true;
+      const px = sx(f.x), py = sy(f.y);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      if (f.t === 'warp') {
+        const e = 1 - (1 - k) * (1 - k);
+        ctx.strokeStyle = '#bfefff'; ctx.lineCap = 'round';
+        for (let s = 0; s < 36; s++) {
+          const a = hash('w' + s) * 6.2832, d0 = c * (1.2 + hash('wd' + s) * 7) * (1 - e), len = c * (0.6 + hash('wl' + s) * 2.4) * (1 - e);
+          ctx.globalAlpha = (1 - k) * 0.8; ctx.lineWidth = 1 + hash('ww' + s) * 1.6;
+          ctx.beginPath(); ctx.moveTo(px + Math.cos(a) * d0, py + Math.sin(a) * d0); ctx.lineTo(px + Math.cos(a) * (d0 + len), py + Math.sin(a) * (d0 + len)); ctx.stroke();
+        }
+        if (k > 0.35) {
+          const q = (k - 0.35) / 0.65;
+          ctx.globalAlpha = (1 - q) * 0.9; ctx.lineWidth = 2.5; ctx.strokeStyle = f.col || '#4de3ff';
+          ctx.beginPath(); ctx.arc(px, py, c * (0.4 + q * 2.2), 0, 6.2832); ctx.stroke();
+          const g = ctx.createRadialGradient(px, py, 0, px, py, c * 1.1);
+          g.addColorStop(0, 'rgba(220,250,255,' + (1 - q) * 0.9 + ')'); g.addColorStop(1, 'rgba(77,227,255,0)');
+          ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, c * 1.1, 0, 6.2832); ctx.fill();
+        }
+      } else if (f.t === 'ping') {
+        ctx.globalAlpha = (1 - k) * 0.5; ctx.strokeStyle = '#4de3ff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, py, c * (0.5 + k * (SCAN_RANGE + 0.5 - 0.5)), 0, 6.2832); ctx.stroke();
+      } else if (f.t === 'sparks') {
+        for (let s = 0; s < 22; s++) {
+          const a = hash('sp' + s + f.t0) * 6.2832, sp = 0.5 + hash('sv' + s + f.t0) * 1.6, r = c * sp * (1 - (1 - k) * (1 - k));
+          ctx.globalAlpha = 1 - k; ctx.fillStyle = s % 3 ? (f.col || '#ffcf8a') : '#fff4d6';
+          ctx.beginPath(); ctx.arc(px + Math.cos(a) * r, py + Math.sin(a) * r, 1.2 + (1 - k) * 1.6, 0, 6.2832); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  /**
+   * Draw a patrol shot. With motion on, a bolt flies from shooter to target and ends in an impact
+   * flash, then the shot is gone; with motion off, the original static line for one turn.
+   *
+   * @returns nothing; uses shotSeen to time each shot from its first frame
+   */
+  function shotDraw(ctx, sh, sx, sy, c, now) {
+    const ax = sx(sh.ax), ay = sy(sh.ay), bx = sx(sh.bx), by = sy(sh.by);
+    if (!animFull()) {
+      ctx.strokeStyle = BOLT_COL; ctx.lineWidth = 2.5; ctx.shadowColor = BOLT_COL; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255,200,120,.8)'; ctx.beginPath(); ctx.arc(bx, by, c * 0.22, 0, 6.2832); ctx.fill();
+      return;
+    }
+    if (!shotSeen.has(sh)) shotSeen.set(sh, now);
+    const k = (now - shotSeen.get(sh)) / 520;
+    if (k >= 1) return;
+    animBusy = true;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    if (k < 0.45) {
+      const h = k / 0.45, t = Math.max(0, h - 0.35);
+      ctx.strokeStyle = BOLT_COL; ctx.lineWidth = 3; ctx.globalAlpha = 0.95;
+      ctx.beginPath(); ctx.moveTo(ax + (bx - ax) * t, ay + (by - ay) * t); ctx.lineTo(ax + (bx - ax) * h, ay + (by - ay) * h); ctx.stroke();
+    } else {
+      const q = (k - 0.45) / 0.55, r = c * (0.15 + q * 0.5);
+      const g = ctx.createRadialGradient(bx, by, 0, bx, by, r);
+      g.addColorStop(0, 'rgba(255,240,200,' + (1 - q) + ')'); g.addColorStop(1, 'rgba(255,140,60,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, r, 0, 6.2832); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Galaxy map: glide the "you are here" marker along the lane after a jump, with a short trail.
+   * Called by drawMap() last; returns quietly when there's no jump in progress.
+   */
+  function mapJumpDraw(ctx, now) {
+    if (!mapJump) return;
+    const k = (now - mapJump.t0) / 700;
+    if (k >= 1 || !SYS[mapJump.from] || !SYS[mapJump.to]) { mapJump = null; return; }
+    const [ax, ay] = toScreen(SYS[mapJump.from].x, SYS[mapJump.from].y), [bx, by] = toScreen(SYS[mapJump.to].x, SYS[mapJump.to].y);
+    const e = k * k * (3 - 2 * k), x = ax + (bx - ax) * e, y = ay + (by - ay) * e, t = Math.max(0, e - 0.3);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    ctx.strokeStyle = '#4de3ff'; ctx.globalAlpha = 0.6; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(ax + (bx - ax) * t, ay + (by - ay) * t); ctx.lineTo(x, y); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.fillStyle = '#e8fbff'; ctx.beginPath(); ctx.arc(x, y, 4, 0, 6.2832); ctx.fill();
+    ctx.restore();
+  }
+
+  // ----- UI motion (CSS does the moving; these only start it) -----
+
+  /** Last header values, so renderStats() can count credits up or down and slide the bars. */
+  const uiPrev = { credits: null, bars: {} };
+
+  /**
+   * Slide bars from their previous width to the new one. Each bar element needs a data-k key unique
+   * on the page; the first render of a key just records it.
+   */
+  function slideBars(root) {
+    if (!animOn() || !root) return;
+    root.querySelectorAll('[data-k]').forEach((el) => {
+      const k = el.dataset.k, w = el.style.width, old = uiPrev.bars[k];
+      uiPrev.bars[k] = w;
+      if (old == null || old === w) return;
+      el.style.transition = 'none'; el.style.width = old;
+      void el.offsetWidth;
+      el.style.transition = ''; el.style.width = w;
+    });
+  }
+
+  /** Count the header's credit figure from its previous value to the new one, flashing up or down. */
+  function countCredits() {
+    const el = document.querySelector('#stats .cr'), from = uiPrev.credits, to = S.credits;
+    uiPrev.credits = to;
+    if (!el || from == null || from === to || !animFull()) return;
+    el.classList.remove('up', 'down'); void el.offsetWidth; el.classList.add(to > from ? 'up' : 'down');
+    const t0 = performance.now(), dur = Math.min(900, 300 + Math.log10(Math.abs(to - from) + 1) * 110);
+    const step = (now) => {
+      const k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3);
+      if (el.isConnected) el.textContent = fmt(Math.round(from + (to - from) * e));
+      if (k < 1 && el.isConnected && uiPrev.credits === to) requestAnimationFrame(step);
+    };
+    el.textContent = fmt(from);
+    requestAnimationFrame(step);
+  }
+
+  /** Last panel tab drawn, so a new tab can ease in. */
+  let lastPanelTab = null;
+
+  /** Ease the side panel's content in when the tab changes (not on routine refreshes). */
+  function panelIn(el) {
+    if (tab === lastPanelTab) return;
+    lastPanelTab = tab;
+    if (!animFull()) return;
+    el.classList.remove('tabin'); void el.offsetWidth; el.classList.add('tabin');
+  }
+
+  /**
+   * Battle screen effects, run after each battle render. Compares the shields and hull of both ships
+   * and the range with the previous render, then: fires a beam at whoever lost shields or hull, shakes
+   * and flashes their pane, floats the damage taken above it, and slides the enemy ship to its new
+   * range band. The snapshot lives on the encounter (enc._fx).
+   */
+  function battleFx() {
+    const m = $('#modal'), e = enc && enc.enemy;
+    if (!e || !enc.bt) return;
+    const now = { es: e.shields, eh: e.hull, ms: enc.me.shields, mh: S.hull, r: enc.bt.range };
+    const was = enc._fx; enc._fx = now;
+    if (!was) ['e-sh', 'e-hu', 'm-sh', 'm-hu'].forEach((k) => { delete uiPrev.bars[k]; });
+    slideBars(m);
+    if (!was || !animFull()) return;
+    const field = m.querySelector('.btfield'), me = m.querySelector('.btme img, .btme em'), foe = m.querySelector('.btcell.on img, .btcell.on em');
+    const panes = m.querySelectorAll('.btpane');
+    // the enemy slides from its old range band to the new one
+    if (was.r !== now.r && foe) {
+      const cells = m.querySelectorAll('.btcell'), from = cells[was.r], to = cells[now.r];
+      if (from && to) {
+        const dx = from.getBoundingClientRect().left - to.getBoundingClientRect().left;
+        foe.animate([{ transform: 'translateX(' + dx + 'px)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      }
+    }
+    const hit = (pane, dmgSh, dmgHu, fromEl, toEl, col) => {
+      if (dmgSh <= 0 && dmgHu <= 0) return;
+      if (field && fromEl && toEl) {
+        const fr = field.getBoundingClientRect(), a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+        const ax = a.left + a.width / 2 - fr.left, ay = a.top + a.height / 2 - fr.top, bx = b.left + b.width / 2 - fr.left, by = b.top + b.height / 2 - fr.top;
+        const beam = document.createElement('i');
+        beam.className = 'beam'; beam.style.cssText = 'left:' + ax + 'px;top:' + ay + 'px;width:' + Math.hypot(bx - ax, by - ay) + 'px;transform:rotate(' + Math.atan2(by - ay, bx - ax) + 'rad);--c:' + col;
+        field.appendChild(beam);
+        setTimeout(() => beam.remove(), 600);
+        toEl.animate([{ filter: 'brightness(2.2)' }, { filter: 'none' }], { duration: 380, delay: 140 });
+      }
+      if (pane) {
+        pane.classList.remove('hit'); void pane.offsetWidth; pane.classList.add('hit');
+        const f = document.createElement('span');
+        f.className = 'dmg'; f.textContent = (dmgHu > 0 ? '−' + fmt(Math.round(dmgHu)) + ' hull' : '') + (dmgSh > 0 ? (dmgHu > 0 ? '  ' : '') + '−' + fmt(Math.round(dmgSh)) + ' shields' : '');
+        pane.appendChild(f);
+        setTimeout(() => f.remove(), 1100);
+      }
+    };
+    hit(panes[0], was.es - now.es, was.eh - now.eh, me, foe, '#4de3ff');
+    hit(panes[1], was.ms - now.ms, was.mh - now.mh, foe, me, '#ff6a5a');
+    if (was.mh - now.mh > 0) m.animate([{ transform: 'translate(3px,-2px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(2px,1px)' }, { transform: 'none' }], { duration: 260 });
+  }
+
   // ---------- System grid view ----------
 
   /** System-grid canvas element (#grid), the local-system view. */
@@ -11638,7 +12046,10 @@
    *
    * @returns { x, y }
    */
-  const camWorld = () => ({ x: S.pos.x + cam.x, y: S.pos.y + cam.y });
+  const camWorld = () => {
+    const v = animOn() && vis.get('me'), b = v || S.pos;
+    return { x: b.x + cam.x, y: b.y + cam.y };
+  };
 
   /**
    * Convert a grid-canvas pixel position to the integer grid cell under it.
@@ -11703,6 +12114,10 @@
    */
   function drawGrid() {
     if (!GW || !S || !L) return;
+    // where the player's ship is drawn this frame (gliding between cells when motion is on)
+    const now = performance.now(), full = animFull();
+    animBusy = false; animSystem(); animPrune(now);
+    const me = animOn() ? vpos('me', S.pos.x, S.pos.y, S.hd, now) : { x: S.pos.x, y: S.pos.y, hd: S.hd, a: 1, sc: 1 };
     const ctx = gctx, c = gview.cell, cw = camWorld();
     const sx = (x) => GW / 2 + (x - cw.x) * c;
     const sy = (y) => GH / 2 + (y - cw.y) * c;
@@ -11714,7 +12129,7 @@
     BG_STARS.forEach((st) => {
       const px = (((st.x * GW * 3 - cw.x * c * 0.18) % GW) + GW) % GW;
       const py = (((st.y * GH * 3 - cw.y * c * 0.18) % GH) + GH) % GH;
-      ctx.fillStyle = 'rgba(190,210,255,' + st.a + ')';
+      ctx.fillStyle = 'rgba(190,210,255,' + (full ? st.a * (0.72 + 0.28 * Math.sin(now / (700 + st.r * 900) + st.x * 40)) : st.a) + ')';
       ctx.fillRect(px, py, st.r, st.r);
     });
 
@@ -11744,7 +12159,7 @@
     // dashed circle showing sensor range (SCAN_RANGE cells)
     // scan range
     ctx.setLineDash([4, 6]); ctx.strokeStyle = 'rgba(77,227,255,.18)';
-    ctx.beginPath(); ctx.arc(sx(S.pos.x), sy(S.pos.y), (SCAN_RANGE + 0.5) * c, 0, 6.2832); ctx.stroke();
+    ctx.beginPath(); ctx.arc(sx(me.x), sy(me.y), (SCAN_RANGE + 0.5) * c, 0, 6.2832); ctx.stroke();
     ctx.setLineDash([]);
 
     // points of interest; fields always visible, others only if discovered
@@ -11756,7 +12171,7 @@
         const left = fieldLeft(p);
         ctx.fillStyle = left > 0 ? 'rgba(170,150,120,.85)' : 'rgba(110,105,100,.55)';
         for (let i = 0; i < 11; i++) {
-          const a = hash(p.id + L.sys + 'a' + i) * 6.2832, rr = Math.sqrt(hash(p.id + L.sys + 'r' + i)) * 1.15 * c;
+          const a = hash(p.id + L.sys + 'a' + i) * 6.2832 + (full ? now / (9000 + i * 1300) : 0), rr = Math.sqrt(hash(p.id + L.sys + 'r' + i)) * 1.15 * c;
           const s = 1.5 + hash(p.id + L.sys + 's' + i) * 3.2;
           ctx.beginPath(); ctx.arc(px + Math.cos(a) * rr, py + Math.sin(a) * rr, s, 0, 6.2832); ctx.fill();
         }
@@ -11777,6 +12192,11 @@
           ctx.strokeRect(-c * 0.22, -c * 0.22, c * 0.44, c * 0.44);
         }
         ctx.restore();
+        if (p.t === 'anomaly' && !used && full) {
+          const g = ctx.createRadialGradient(px, py, 0, px, py, c * 0.6), q = 0.25 + 0.2 * Math.sin(now / 500);
+          g.addColorStop(0, 'rgba(192,139,255,' + q + ')'); g.addColorStop(1, 'rgba(192,139,255,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, c * 0.6, 0, 6.2832); ctx.fill();
+        }
         if (p.t === 'anomaly' && !used) { ctx.fillStyle = '#c08bff'; ctx.font = 'bold 13px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', px, py); }
       }
     });
@@ -11791,9 +12211,10 @@
       const size = o.t === 'star' ? c * 2.6 : o.t === 'moon' ? c * 0.95 : o.t === 'station' ? c * 1.05 : c * 1.55;
       const im = getImg(o.sp);
       if (o.t === 'star') {
-        const g = ctx.createRadialGradient(px, py, 0, px, py, size * 0.95);
+        const cr = size * 0.95 * (full ? 1 + 0.05 * Math.sin(now / 1100) : 1);
+        const g = ctx.createRadialGradient(px, py, 0, px, py, cr);
         g.addColorStop(0, 'rgba(255,230,150,.35)'); g.addColorStop(1, 'rgba(255,200,100,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, size * 0.95, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, cr, 0, 6.2832); ctx.fill();
       }
       if (im) {
         const r = im.naturalWidth / im.naturalHeight;
@@ -11817,7 +12238,10 @@
       const col = govColor(SYS[j.to].gov) || '#8aa';
       ctx.strokeStyle = col; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(px, py, c * 0.34, 0, 6.2832); ctx.stroke();
-      ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.arc(px, py, c * 0.5, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.45;
+      if (full) { ctx.setLineDash([c * 0.32, c * 0.2]); ctx.lineDashOffset = -now / 60; }
+      ctx.beginPath(); ctx.arc(px, py, c * 0.5, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1;
+      if (full) { ctx.setLineDash([]); ctx.lineDashOffset = 0; }
       const a = Math.atan2(j.y, j.x);
       ctx.fillStyle = col;
       ctx.save(); ctx.translate(px, py); ctx.rotate(a);
@@ -11847,7 +12271,7 @@
     if (gm && !S.docked) {
       const g = missionGuide(gm);
       if (g) {
-        const px = sx(g.x), py = sy(g.y), mx0 = sx(S.pos.x), my0 = sy(S.pos.y);
+        const px = sx(g.x), py = sy(g.y), mx0 = sx(me.x), my0 = sy(me.y);
         if (g.kind === 'jump') {
           ctx.strokeStyle = 'rgba(255,210,90,' + (0.95 - phase * 0.7) + ')'; ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.arc(px, py, c * (0.7 + phase * 0.4), 0, 6.2832); ctx.stroke();
@@ -11870,19 +12294,25 @@
     // autopilot path preview
     if (ap) {
       ctx.strokeStyle = 'rgba(255,184,77,.7)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
-      ctx.beginPath(); ctx.moveTo(sx(S.pos.x), sy(S.pos.y));
+      ctx.beginPath(); ctx.moveTo(sx(me.x), sy(me.y));
       for (let i = ap.i; i < ap.path.length; i++) ctx.lineTo(sx(ap.path[i].x), sy(ap.path[i].y));
       ctx.stroke(); ctx.setLineDash([]);
     }
 
     // NPCs within sensor range, with a '!' for hostile ships ready to fire
     // other ships
+    // (with motion on each glides between cells, leaving an ion trail in its own colour)
     L.npcs.forEach((n) => {
       if (cheb(n, S.pos) > SCAN_RANGE) return;
-      const px = sx(n.x), py = sy(n.y), col = NPC_COL[n.kind] || '#ccc';
+      const col = NPC_COL[n.kind] || '#ccc', key = 'npc:' + n.id;
+      const v = animOn() ? vpos(key, n.x, n.y, n.hd, now) : { x: n.x, y: n.y, hd: n.hd, a: 1 };
+      const px = sx(v.x), py = sy(v.y);
+      if (full) { trailPush(key, v, 0.3, now); trailDraw(ctx, key, col, sx, sy, c, now); engineGlow(ctx, px, py, v, 0.3, col, c, now); }
+      ctx.globalAlpha = v.a;
       ctx.strokeStyle = col; ctx.lineWidth = n.hostile && n.cool <= 0 ? 2.5 : 1.5;
       ctx.beginPath(); ctx.arc(px, py, c * 0.46, 0, 6.2832); ctx.stroke();
-      drawShipIcon((SHIPS[n.ship] || {}).img, px, py, c * 0.78, n.hd);
+      drawShipIcon((SHIPS[n.ship] || {}).img, px, py, c * 0.78, v.hd);
+      ctx.globalAlpha = 1;
       if (n.hostile && n.cool <= 0) {
         ctx.fillStyle = col; ctx.font = 'bold 11px ui-monospace, monospace';
         ctx.fillText('!', px + c * 0.42, py - c * 0.42);
@@ -11892,24 +12322,34 @@
     // patrol gunfire
     (L.shots || []).forEach((sh) => {
       if (S.ticks - sh.t > 1) return;
-      const vis = cheb({ x: sh.bx, y: sh.by }, S.pos) <= SCAN_RANGE || cheb({ x: sh.ax, y: sh.ay }, S.pos) <= SCAN_RANGE;
-      if (!vis) return;
-      ctx.strokeStyle = BOLT_COL; ctx.lineWidth = 2.5; ctx.shadowColor = BOLT_COL; ctx.shadowBlur = 8;
-      ctx.beginPath(); ctx.moveTo(sx(sh.ax), sy(sh.ay)); ctx.lineTo(sx(sh.bx), sy(sh.by)); ctx.stroke(); ctx.shadowBlur = 0;
-      ctx.fillStyle = 'rgba(255,200,120,.8)'; ctx.beginPath(); ctx.arc(sx(sh.bx), sy(sh.by), c * 0.22, 0, 6.2832); ctx.fill();
+      const seen = cheb({ x: sh.bx, y: sh.by }, S.pos) <= SCAN_RANGE || cheb({ x: sh.ax, y: sh.ay }, S.pos) <= SCAN_RANGE;
+      if (!seen) return;
+      shotDraw(ctx, sh, sx, sy, c, now);
     });
 
     // your ship
-    const mx = sx(S.pos.x), my = sy(S.pos.y);
+    // (it settles smaller onto the planet when it lands and lifts off at full size)
+    const mx = sx(me.x), my = sy(me.y);
+    if (animOn()) {
+      const goal = S.docked ? 0.62 : 1, d = goal - me.sc;
+      me.sc += Math.abs(d) < 0.005 ? d : d * Math.min(1, 0.2 * (now - (me.scT || now)) / 16);
+      me.scT = now;
+      if (Math.abs(goal - me.sc) > 0.004) animBusy = true;
+    }
+    if (full && !S.docked) { trailPush('me', me, 0.3, now); }
+    if (full) { trailDraw(ctx, 'me', '#4de3ff', sx, sy, c, now); if (!S.docked) engineGlow(ctx, mx, my, me, 0.3 * me.sc, '#4de3ff', c, now); }
     ctx.strokeStyle = S.docked ? 'rgba(255,255,255,.35)' : '#fff'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(mx, my, c * 0.5, 0, 6.2832); ctx.stroke();
-    drawShipIcon(ship().img, mx, my, c * 0.85, S.hd);
+    ctx.beginPath(); ctx.arc(mx, my, c * 0.5 * me.sc, 0, 6.2832); ctx.stroke();
+    drawShipIcon(ship().img, mx, my, c * 0.85 * me.sc, me.hd);
+
+    // one-off effects: hyperspace arrival, sensor ping, mining sparks
+    if (gfx.length) fxDraw(ctx, sx, sy, c, now);
 
     // corner brackets on the selected target, then the hover tooltip
     // target reticle
     const t = getTarget();
     if (t) {
-      const tx = sx(t.x), ty = sy(t.y), r = c * 0.62, k = c * 0.22;
+      const tv = t.kind === 'npc' && animOn() && vis.get('npc:' + t.n.id), tx = sx(tv ? tv.x : t.x), ty = sy(tv ? tv.y : t.y), r = c * 0.62, k = c * 0.22;
       ctx.strokeStyle = '#ffb84d'; ctx.lineWidth = 2;
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => {
         ctx.beginPath();
@@ -11935,6 +12375,7 @@
         ctx.fillStyle = '#d6e2f5'; ctx.textAlign = 'left'; ctx.fillText(label, bx + 6, by + 11); ctx.textAlign = 'center';
       }
     }
+    if (animBusy || full) animKick();
   }
 
   /**
@@ -12331,6 +12772,7 @@
       case 'railclose': setPanel(false); break;
       case 'ironman': S.iron = !S.iron; save(); renderPanel(); break;
       case 'railside': setRailSide(railSide === 'left' ? 'right' : 'left'); break;
+      case 'animlvl': setAnimLevel(d.v); renderPanel(); toast('Motion: ' + animLevel + '.'); break;
       case 'btitem': useItem(d.id); break;
       case 'iuse': useItem(d.id); break;
       case 'duse': useDrug(d.id); break;

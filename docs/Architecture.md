@@ -36,6 +36,14 @@ The scripts load in that order from the bottom of `index.html`, each setting one
   (section 17) switches on `data-act`. To add a button, emit it with `abtn()` and add a `case`.
 - **Encounters.** Fights, hails, customs, heists, boardings and brawls set the global `enc` and are
   drawn by `renderModal()` until `endEncounter()`.
+- **Animation.** The Animation subsection of section 16 draws motion on top of the same state:
+  `drawGrid()` asks `vpos()` where to draw each ship this frame (gliding between cells), and
+  `animFrame()` keeps redrawing while something moves, plus a 30 fps ambient loop on full motion.
+  Ion trails, hyperspace and ping effects (`animFx()`), patrol bolts and the galaxy-map jump glide
+  live there too, as do the small UI touches (`slideBars()`, `countCredits()`, `panelIn()`,
+  `battleFx()`). None of it changes game state. The level (full, reduced, off) is stored per device
+  under `voidtrader.anim` and set on `body` as `anim-full` and so on, which the Motion section at
+  the end of `style.css` keys off.
 - **Tests.** `window.__vtDebug()` exposes internals for browser tests (Playwright).
 
 Every top-level function and table in `game.js` has a doc comment, and the sections are listed in

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.13.0
+
+- Ships glide from cell to cell instead of jumping, yours and everyone else's, and the camera glides with you. Autopilot flies a little slower so you can see it.
+- Ion trails behind every ship in its own colour, with engine glow that flickers under thrust.
+- Hyperspace arrivals rush in with star streaks and a flash, and your sensors ping out when you arrive or take off.
+- Patrol shots fly as bolts and burst on impact. Mining throws sparks.
+- Twinkling stars, a breathing star corona, turning jump rings, drifting asteroids and glowing anomalies.
+- On the galaxy map your marker flies the lane when you jump, and the planned route flows toward its destination.
+- Battles: beams between the ships, hit panes shake, damage floats up, the bars slide down and the enemy slides between range bands.
+- Credits count up or down when they change, dialogs rise in, new tabs ease in, and buttons press.
+- Settings › Motion: Full, Reduced (only gliding ships and sliding bars) or Off. Devices set to reduce motion start on Reduced.
+
 ## 1.12.0
 
 - The source is on GitHub now: lionblaze55/void-trader. The repository was rebuilt from the 1.11.4 release, with art credits for every image in `ASSET-CREDITS.csv`.
