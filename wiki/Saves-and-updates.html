@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saves and updates, Void Trader wiki</title>
+<meta name="description" content="A free, open-source space trading game in the spirit of Elite, built from Endless Sky. Play in your browser or on Android.">
+<meta name="theme-color" content="#070a12">
+<meta property="og:title" content="Saves and updates, Void Trader wiki">
+<meta property="og:description" content="A free, open-source space trading game in the spirit of Elite, built from Endless Sky. Play in your browser or on Android.">
+<meta property="og:image" content="https://lionblaze55.github.io/void-trader/assets/shots/desk-system.webp">
+<link rel="icon" href="../assets/icon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Chakra+Petch:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="30" height="30"><span>Void Trader</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../play/">Play</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/void-trader" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="How-to-play.html">How to play</a>
+<a href="Saves-and-updates.html" aria-current="page">Saves and updates</a>
+<a href="Modding-and-data.html">Modding and data</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-releasing.html">Building and releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="saves-and-updates">Saves and updates<a class="headerlink" href="#saves-and-updates" title="Permanent link">#</a></h1>
+<h2 id="where-your-career-is-saved">Where your career is saved<a class="headerlink" href="#where-your-career-is-saved" title="Permanent link">#</a></h2>
+<p>The game saves itself after every move into the browser's local storage, under the key
+<code>voidtrader.v1</code>. Each browser (and the Android app) keeps its own save. Clearing site data for
+the page, or uninstalling the app, deletes it.</p>
+<h2 id="backing-up-and-moving-a-career">Backing up and moving a career<a class="headerlink" href="#backing-up-and-moving-a-career" title="Permanent link">#</a></h2>
+<p>Menu › Settings › <strong>Export save</strong> writes the career to a JSON file. <strong>Import save</strong> loads one
+back, replacing the current career. Use these to move between the web version, the single-file
+version and the Android app, or to keep a backup.</p>
+<p>In the Android app, Export opens the share sheet: save the file to Drive, Files or wherever suits
+you. Import opens the system file picker.</p>
+<h2 id="updates">Updates<a class="headerlink" href="#updates" title="Permanent link">#</a></h2>
+<p><strong>Web version:</strong> always the newest release. Nothing to do.</p>
+<p><strong>Android app:</strong> Menu › Settings › <strong>Updates</strong> shows your version. The game checks GitHub for a
+newer release when it starts (no more than twice a day). When one is out you'll get a short
+notice, and Settings shows what changed with three choices:</p>
+<ul>
+<li><strong>Download and install</strong> downloads the APK with Android's download manager, then opens the
+  installer. The first time, Android asks you to allow installing apps from Void Trader. Your save
+  is kept.</li>
+<li><strong>Skip this version</strong> stops the notice for that release.</li>
+<li><strong>Check on start</strong> turns the automatic check off or on. <strong>Check now</strong> checks right away.</li>
+</ul>
+<p><strong>Single HTML file:</strong> the same Updates box links to the new release on GitHub.</p>
+<p>The updater only talks to <code>api.github.com</code> and the release download, and only when it checks.</p>
+<h2 id="moving-from-1114">Moving from 1.11.4<a class="headerlink" href="#moving-from-1114" title="Permanent link">#</a></h2>
+<p>The 1.11.4 APK was signed with a key that was lost, so 1.12.0 can't install over it. Export your
+save in 1.11.4, uninstall it, install 1.12.0 and import the save. Every later version installs over
+1.12.0 normally.</p>
+    <p class="edit"><a href="https://github.com/lionblaze55/void-trader/edit/main/docs/Saves-and-updates.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Void Trader is free software under the <a href="https://github.com/lionblaze55/void-trader/blob/main/LICENSE">GPL-3.0</a>. The galaxy, ships and art come from <a href="https://github.com/endless-sky/endless-sky">Endless Sky</a>, with commodity text from <a href="https://github.com/naev/naev">Naev</a>; see the <a href="https://github.com/lionblaze55/void-trader/blob/main/CREDITS.md">credits</a>. Not affiliated with Elite or Frontier.</p>
+    <p class="foot-links"><a href="https://github.com/lionblaze55/void-trader">Source</a> <a href="https://github.com/lionblaze55/void-trader/issues">Report a bug</a> <a href="../privacy.html">Privacy</a> <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>
