@@ -39,6 +39,8 @@ It runs in any browser from a single HTML file, and as an Android app.
 - **The underworld:** smuggling runs and heists for fixers at black markets, if customs doesn't
   catch you.
 - **Exploration:** derelicts to board room by room, survey sites, anomalies, and stashes to bury.
+- **Learn by doing:** a hands-on tutorial plays through your first trade run with you, and short
+  tips explain pirates, contracts and customs the first time you meet them.
 - **Plays anywhere:** one HTML file, no server, works offline. The Android app updates itself
   from GitHub.
 

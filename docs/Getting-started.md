@@ -18,6 +18,11 @@ which you can move to the left or right in Settings.
 
 ## Your first career
 
+A new career offers a hands-on tutorial that plays through your first trade run with you, pointing
+at each thing to press and waiting while you do it. It takes about five minutes. You can replay it
+from any spaceport under Menu › Settings › Tutorial, or from How to play. If you'd rather find your
+own way, here's the same run in short:
+
 1. Name your captain, pick a path (trader, fighter, explorer and so on), spend your skill points
    and choose a starter ship. The path and skills change prices, combat odds and what you're good at.
 2. You start docked at a spaceport. Open **Port › Market** to see what sells cheaply here; items
@@ -43,6 +48,9 @@ you can go; refuel at any spaceport.
 
 Settings › Motion turns the animations down (Reduced keeps only gliding ships and sliding bars) or
 off, which also saves battery on a phone.
+
+Short tips appear the first time you meet something new, like your first pirate or your first
+contract. They show once per career, and Settings › Tutorial turns them off or shows them again.
 
 On Android, Back closes the open dialog. With nothing open it sends the game to the background
 without quitting.

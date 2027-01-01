@@ -62,7 +62,7 @@
   // ---------- Game constants and tuning knobs ----------
 
   /** This build's version. Keep it equal to the Android versionName and the GitHub release tag (without the v). */
-  const VT_VERSION = '1.13.0';
+  const VT_VERSION = '1.14.0';
   /** GitHub repository that releases are published to; the updater reads its latest release. */
   const VT_REPO = 'lionblaze55/void-trader';
 
@@ -387,6 +387,7 @@
       v: 6, day: 1, ticks: 0, credits: START_CREDITS, system: START_SYSTEM, planet: START_PLANET,
       // underworld jobs: heat (0-10), jobs done, times caught, and job keys taken recently (key -> day)
       uw: { heat: 0, done: 0, caught: 0, taken: {} },
+      tut: { step: -1, c0: 0, com: '', dest: '', planet: '', buy: 0, sell: 0, seen: [], lesson: null, tips: true },
       // world and misc: last-bought system per commodity, docked flag, grid position and heading
       // (radians), warrant level 0-3, per-system state, buried cash stashes, drug-dealing heat, craft
       // counts, recent brawl days, injury-until day, ironman flag, setbacks suffered, crew morale (0-100)
@@ -551,6 +552,14 @@
     o.boughtAt = {}; if (isObj(s.boughtAt)) Object.keys(s.boughtAt).slice(0, 40).forEach((k) => { if (typeof s.boughtAt[k] === 'string' && SYS[s.boughtAt[k]]) o.boughtAt[k] = s.boughtAt[k]; });
     o.uw = { heat: isNum(s.uw && s.uw.heat) ? clamp(s.uw.heat, 0, 10) : 0, done: isNum(s.uw && s.uw.done) ? Math.max(0, Math.floor(s.uw.done)) : 0, caught: isNum(s.uw && s.uw.caught) ? Math.max(0, Math.floor(s.uw.caught)) : 0, taken: {} };
     if (s.uw && isObj(s.uw.taken)) Object.keys(s.uw.taken).slice(0, 60).forEach((k) => { if (isNum(s.uw.taken[k])) o.uw.taken[String(k).slice(0, 80)] = s.uw.taken[k]; });
+    // tutorial progress: an unknown destination or commodity (data changed) ends the run
+    const tt = isObj(s.tut) ? s.tut : {};
+    o.tut = { step: isNum(tt.step) ? Math.floor(tt.step) : -1, c0: isNum(tt.c0) ? tt.c0 : 0, com: COM_NAMES.includes(tt.com) ? tt.com : '', dest: SYS[tt.dest] ? tt.dest : '',
+      planet: typeof tt.planet === 'string' ? tt.planet.slice(0, 60) : '', buy: isNum(tt.buy) ? tt.buy : 0, sell: isNum(tt.sell) ? tt.sell : 0,
+      seen: Array.isArray(tt.seen) ? tt.seen.filter((k) => typeof k === 'string').slice(0, 20) : [], lesson: null, tips: tt.tips !== false };
+    if (!o.tut.com || !o.tut.dest) o.tut.step = -1;
+    // saves from before the tutorial existed: treat their lessons as already learned
+    if (!isObj(s.tut)) o.tut.seen = ['fight', 'contract', 'customs', 'lowfuel'];
     o.enh = {};
     if (isObj(s.enh)) Object.keys(s.enh).forEach((k) => { const [t, i] = k.split(':'), e = s.enh[k]; if (slots[t] && isObj(e) && e.id === slots[t][+i] && e.id) o.enh[k] = { id: e.id, lvl: clamp(Math.floor(+e.lvl || 0), 1, 3) }; });
     o.stock = (Array.isArray(s.stock) ? s.stock : []).filter((id) => PART[id]).slice(0, 80);
@@ -1970,9 +1979,9 @@
         toast(p.t === 'derelict' ? 'Sensors: a derelict hull is drifting nearby.' : 'Sensors: an unknown signal is nearby.');
       }
     });
-    // hostile alert interrupts autopilot
     // hostile ship within 7 cells raises the alert once and interrupts the autopilot
-    const near = L.npcs.some((n) => n.hostile && n.cool <= 0 && cheb(n, S.pos) <= 7);
+    // (not during the tutorial's trade run, which keeps pirates at bay)
+    const near = !tutCalm() && L.npcs.some((n) => n.hostile && n.cool <= 0 && cheb(n, S.pos) <= 7);
     if (near && !L.alert) { L.alert = true; cancelAp(); toast('Hostile contact!'); sfx('alarm', { vol: 0.5 }); }
     if (!near) L.alert = false;
   }
@@ -1986,7 +1995,7 @@
   function checkContacts() {
     if (enc || S.docked) return false;
     for (const n of L.npcs) {
-      if (n.hostile && n.cool <= 0 && cheb(n, S.pos) <= 1) { startEncounter(makePirateEnc({ npc: n })); return true; }
+      if (n.hostile && n.cool <= 0 && cheb(n, S.pos) <= 1 && !tutCalm()) { startEncounter(makePirateEnc({ npc: n })); return true; }
     }
     return false;
   }
@@ -4321,7 +4330,7 @@
    * @returns true if a brawl was started
    */
   function checkAmbush() {
-    if (!S.people || enc) return false;
+    if (!S.people || enc || tutCalm()) return false;
     const foes = Object.values(S.people).filter((q) => q.sys === S.system && q.planet === S.planet && q.rel <= -45 && !q.dead);
     const wild = sysFaction(S.system) === 'pirate' && rand() < 0.06;
     if ((foes.length && rand() < 0.35) || wild) {
@@ -5166,7 +5175,7 @@
    *
    * Returns a bag of closures (including getters for S, L and enc). Not used by the game itself.
    */
-  window.__vtDebug = () => ({ drawMap, setAnimLevel, vis, gfx, trails, flyTo, doJump, drawGrid, barPatrons, offerFor, autoNav, transitTicks, transitDays, plotRoute, buy, sell, blackMarket, uwBoard, uwAccept, uwHTML, heistAct, startHeist, uwDockCheck, uwUnits, contraband, customsCheck, checkDeliveries, rewardsFor, claimReward, standingHTML, tierOf, variantsOf, PART, enhance, talkPirate, sellAllCargo, scanGo, barRecruits, jettison, prizeStow, prizeSwapShortfall, makePrize, prizeHTML, holdHTML, feasibility, outfitterHTML, dealersHTML, buyPartTo, cellScreen: (x, y) => { const c = gview.cell, cw = camWorld(), r = gc.getBoundingClientRect(); return { x: r.left + GW / 2 + (x - cw.x) * c, y: r.top + GH / 2 + (y - cw.y) * c }; }, land, hullMax, ruin, defeat, makeSlots, btDisable, isDisabled, moraleDay, moraleTarget, moraleFactors, feast, issueSpice, bonusPay, checkMutiny, mutinyEnd, addMsg, msgDay, msgAct, msgMission, crewPetition, missionsHTML, shipOverviewHTML, msgsHTML, cleanMsgs, missionState, S, L, get enc() { return enc; }, addNpc, spawnNpcs, enterSystem, isLawful, sectorDepth, deckHit, deckLayout, ensureDeck, startBrawl, startEncounter, advance, newCrew, powerCap, powerDraw, groupEff, hireCrew, barRecruits, payWages, crewCap, sysSt, renderAll, selectRoom: (id) => { deckSel = id; renderPanel(); }, brawlAct, deckRepairCost, doRepair, assignPost, craft, grantMats, useItem, useDrug, buyDrug, sellDrug, customsCheck, customsAct, runIncident, incidentOutcome, makeIncident, frontAt, frontDays, frontResolve, frontKill, genFronts, worldInit, autoManage, minCrew, manning, hireHands, wearDays, frontOffer, supplyFront, breakDown, buyGear, sanitizeSave, gearHTML, toggleAuto, drugBuy, contraband, applyPreset, priceAt, victory, makePirateEnc, brawlEnd, sellSlave, startBrawl, mkFoes, craftChance, craftFail, hailNpc2, persona, makeShipDeal, makePrize, prizeAct, slaveDays, slaveBreak, pickpocket, stealShip, stealChance, swapToShip, brawlRecent, startExpedition, xGo, xSearch, xUnlock, xBack, xFinish, genExpedition, stashBury, stashDig, stashSettle, passTime, addExtraWrecks, buyMul, sellMul, jumpDays, jumpFuel, cargoCap, SYS, SHIPS, COM_NAMES, REFUEL_PRICE, dist });   // for tests
+  window.__vtDebug = () => ({ TUT, coachTick, tutStart, drawMap, setAnimLevel, vis, gfx, trails, flyTo, doJump, drawGrid, barPatrons, offerFor, autoNav, transitTicks, transitDays, plotRoute, buy, sell, blackMarket, uwBoard, uwAccept, uwHTML, heistAct, startHeist, uwDockCheck, uwUnits, contraband, customsCheck, checkDeliveries, rewardsFor, claimReward, standingHTML, tierOf, variantsOf, PART, enhance, talkPirate, sellAllCargo, scanGo, barRecruits, jettison, prizeStow, prizeSwapShortfall, makePrize, prizeHTML, holdHTML, feasibility, outfitterHTML, dealersHTML, buyPartTo, cellScreen: (x, y) => { const c = gview.cell, cw = camWorld(), r = gc.getBoundingClientRect(); return { x: r.left + GW / 2 + (x - cw.x) * c, y: r.top + GH / 2 + (y - cw.y) * c }; }, land, hullMax, ruin, defeat, makeSlots, btDisable, isDisabled, moraleDay, moraleTarget, moraleFactors, feast, issueSpice, bonusPay, checkMutiny, mutinyEnd, addMsg, msgDay, msgAct, msgMission, crewPetition, missionsHTML, shipOverviewHTML, msgsHTML, cleanMsgs, missionState, S, L, get enc() { return enc; }, addNpc, spawnNpcs, enterSystem, isLawful, sectorDepth, deckHit, deckLayout, ensureDeck, startBrawl, startEncounter, advance, newCrew, powerCap, powerDraw, groupEff, hireCrew, barRecruits, payWages, crewCap, sysSt, renderAll, selectRoom: (id) => { deckSel = id; renderPanel(); }, brawlAct, deckRepairCost, doRepair, assignPost, craft, grantMats, useItem, useDrug, buyDrug, sellDrug, customsCheck, customsAct, runIncident, incidentOutcome, makeIncident, frontAt, frontDays, frontResolve, frontKill, genFronts, worldInit, autoManage, minCrew, manning, hireHands, wearDays, frontOffer, supplyFront, breakDown, buyGear, sanitizeSave, gearHTML, toggleAuto, drugBuy, contraband, applyPreset, priceAt, victory, makePirateEnc, brawlEnd, sellSlave, startBrawl, mkFoes, craftChance, craftFail, hailNpc2, persona, makeShipDeal, makePrize, prizeAct, slaveDays, slaveBreak, pickpocket, stealShip, stealChance, swapToShip, brawlRecent, startExpedition, xGo, xSearch, xUnlock, xBack, xFinish, genExpedition, stashBury, stashDig, stashSettle, passTime, addExtraWrecks, buyMul, sellMul, jumpDays, jumpFuel, cargoCap, SYS, SHIPS, COM_NAMES, REFUEL_PRICE, dist });   // for tests
 
   /**
    * Redraw everything: stats, selection, action bar, side panel, banner, objective bar, galaxy map,
@@ -10694,6 +10703,7 @@
         reduced: 'Reduced: ships and map markers glide and bars slide. Nothing else moves on its own.',
         off: 'Off: everything redraws instantly.' }[animLevel] + '</div><div class="buy">' +
       ANIM_LEVELS.map((l) => '<button class="btn sm' + (l === animLevel ? ' sel' : '') + '" data-act="animlvl" data-v="' + l + '" aria-pressed="' + (l === animLevel) + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join('') + '</div></div>';
+    h += tutorialHTML();
     h += updatesHTML();
     h += '<div class="box"><b>Difficulty</b><div class="note">Normally, a mutiny, a lost brawl, an arrest or a wrecked ship can leave you alive but stripped of nearly everything, so buried stashes are your safety net. Ironman makes ship destruction final.</div><div class="buy" style="margin-top:6px"><button class="btn sm' + (S.iron ? ' danger' : '') + '" data-act="ironman">' + (S.iron ? 'Ironman: ON (death is final)' : 'Ironman: off (setbacks are survivable)') + '</button></div></div>';
     h += '<div class="box"><b>Career</b><div class="buy" style="margin-top:6px"><button class="btn sm danger" data-act="newgame-confirm">Abandon career &amp; restart…</button></div></div>';
@@ -11119,7 +11129,8 @@
       '<li><b>Ship parts:</b> the Ship tab shows weapon, shield, engine, plating, utility and system slots. Buy parts at planets with an outfitter; better ones need better standing. Parts move to storage when you change ship.</li>' +
       '<li><b>Saves:</b> progress autosaves in this app; use Export save / Import save in the top bar to back up or move a career.</li>' +
       '<li><b>Fuel:</b> refuel at spaceports. With a ramscoop, skim next to a star to gather fuel.</li></ul>' +
-      '<div class="actions"><button class="btn go" data-act="closemodal">Got it</button></div>');
+      '<div class="actions"><button class="btn go" data-act="closemodal">Got it</button>' +
+      (S && S.docked && SYS[S.system].trade && !tutActive() ? '<button class="btn" data-act="tutstart">Start the hands-on tutorial</button>' : '') + '</div>');
   }
 
   /**
@@ -11171,6 +11182,348 @@
    * it).
    */
   let welcomed = false;
+
+  // ---------- Tutorial and tips ----------
+  //
+  // Two kinds of guidance, both drawn as a coach card with a spotlight on the thing to press:
+  //
+  //   The tutorial (TUT) walks a new captain through a first trade run: read the ship's stats, buy
+  //   the cargo a trader tips you off about, pick the destination on the galaxy map, jump, land, sell,
+  //   then a look at the bar. Each step waits for the player to really do it (step.done()), so it
+  //   teaches by doing. Info steps have Next and Back instead.
+  //
+  //   Lessons (LESSONS) are short first-time explanations that appear when something happens for
+  //   the first time: the first pirate fight, the first contract, the first customs stop, running
+  //   low on fuel. Each shows once per career and can be turned off in Settings › Tutorial.
+  //
+  // Progress lives in S.tut: step (index into TUT, -1 when not running), c0 (credits when the
+  // tutorial started, for the profit at the end), com/dest/planet (the planned run), seen (lesson ids
+  // already shown), lesson ({id, i} while one is on screen) and tips (lessons on or off). While the
+  // tutorial is running up to the sale, pirates and dockside thugs leave the player alone (tutCalm).
+
+  /** The coach card and spotlight elements, created on first use. */
+  let coachEl = null, spotEl = null;
+  /** Key of what the card currently shows, so it is only rebuilt when the step changes. */
+  let coachKey = '';
+  /** Tutorial step whose enter() has run. */
+  let tutEntered = -1;
+
+  /** True when the tutorial's flight stopped before reaching the destination (nothing is flying the ship). */
+  const tutStalled = () => !ap && !S.route.length && S.system !== S.tut.dest && !S.docked && !enc;
+  /** True while the main tutorial is running. */
+  const tutActive = () => !!(S && S.tut && S.tut.step >= 0 && S.tut.step < TUT.length);
+  /** True while the tutorial asks pirates and ambushers to hold off (until the cargo is sold). */
+  const tutCalm = () => tutActive() && S.tut.step <= TUT.findIndex((s) => s.id === 'sold');
+
+  /** Is this element on screen and not tucked away in the closed phone panel? */
+  function shown(el) {
+    if (!el || !el.isConnected) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight) return false;
+    if (isMob() && !panelOpen && el.closest('.panelcol')) return false;
+    if (el.closest('[hidden]')) return false;
+    // something else on top of its centre (the phone panel, a dialog)? the coach card doesn't count
+    const hit = document.elementFromPoint(clamp(r.left + r.width / 2, 0, innerWidth - 1), clamp(r.top + r.height / 2, 0, innerHeight - 1));
+    return !hit || el.contains(hit) || hit.contains(el) || (coachEl && coachEl.contains(hit));
+  }
+
+  /** The first matching element that is on screen, or null. */
+  const pickShown = (...sels) => { for (const s of sels) { for (const el of document.querySelectorAll(s)) if (shown(el)) return el; } return null; };
+
+  /**
+   * The first matching element inside the open panel, scrolled into view if it's off screen
+   * (a market row further down, say). Scrolls once per step, so the player can still scroll away.
+   */
+  let coachScrolled = '';
+  function pickScroll(sel) {
+    const el = [...document.querySelectorAll(sel)].find((e) => e.isConnected && !e.closest('[hidden]') && !(isMob() && !panelOpen && e.closest('.panelcol')));
+    if (!el) return null;
+    if (!shown(el) && coachScrolled !== coachKey) { coachScrolled = coachKey; el.scrollIntoView({ block: 'center', behavior: animFull() ? 'smooth' : 'auto' }); }
+    return el;
+  }
+
+  /**
+   * Point at a panel tab: the tab itself when its group is open, else the rail button that opens
+   * the group (on a phone, the rail button also opens the panel).
+   */
+  function tabTarget(t, g) {
+    return pickShown('#subtabs [data-tab="' + t + '"]', '#tabs [data-tab="' + t + '"]') || pickShown('#rail [data-g="' + g + '"]');
+  }
+
+  /** Screen rectangle of a grid cell in the local-system view (for pointing at a planet). */
+  function gridCellRect(x, y) {
+    const r = gc.getBoundingClientRect(), c = gview.cell, cw = camWorld();
+    const px = r.left + GW / 2 + (x - cw.x) * c, py = r.top + GH / 2 + (y - cw.y) * c;
+    if (px < r.left || px > r.right || py < r.top || py > r.bottom || !shown(gc)) return null;
+    return { left: px - c * 0.75, top: py - c * 0.75, width: c * 1.5, height: c * 1.5 };
+  }
+
+  /** Screen rectangle of a system on the galaxy map. */
+  function mapSysRect(name) {
+    const s = SYS[name], mc = $('#map');
+    if (!s || !shown(mc)) return null;
+    const r = mc.getBoundingClientRect(), [x, y] = toScreen(s.x, s.y);
+    if (x < 0 || y < 0 || x > r.width || y > r.height) return null;
+    return { left: r.left + x - 20, top: r.top + y - 20, width: 40, height: 40 };
+  }
+
+  /**
+   * Plan the tutorial's trade run from the current port: the commodity and neighbouring system with
+   * the best margin today, and a spaceport there to land at. Also records the destination's prices
+   * in S.seen, as if a trader had tipped you off, so the galaxy map shows them.
+   *
+   * @returns true if a run was found
+   */
+  function tutPlan() {
+    const here = SYS[S.system].trade || {};
+    let best = null;
+    (SYS[S.system].links || []).forEach((n) => {
+      const sys = SYS[n];
+      if (!sys || !sys.trade || !sys.grid) return;
+      const port = sys.grid.objs.find((o) => o.land === 'port');
+      if (!port) return;
+      Object.keys(here).forEach((c) => {
+        if (!sys.trade[c]) return;
+        const buyP = price(c), sellP = priceAt(n, c, S.day + 1), gain = sellP - buyP;
+        if (gain > 0 && (!best || gain > best.gain)) best = { com: c, dest: n, planet: port.n, buy: buyP, sell: sellP, gain };
+      });
+    });
+    if (!best) return false;
+    Object.assign(S.tut, { com: best.com, dest: best.dest, planet: best.planet, buy: best.buy, sell: best.sell });
+    const prices = {};
+    COM_NAMES.forEach((c) => { if (SYS[best.dest].trade[c]) prices[c] = priceAt(best.dest, c, S.day); });
+    if (!S.seen[best.dest]) S.seen[best.dest] = { day: S.day, prices };
+    return true;
+  }
+
+  /**
+   * The tutorial steps, in order. Each has an id, a title, text (a string or function), an optional
+   * target (a function returning an element or a screen rectangle to spotlight), an optional enter()
+   * run once when the step comes up (e.g. closing the phone panel so the map shows), and either done()
+   * (the step completes when it returns true) or info: true (Next and Back buttons).
+   */
+  const TUT = [
+    { id: 'hello', info: true, title: 'Welcome aboard',
+      text: () => 'Welcome, ' + esc(S.cap.name) + '. This tutorial walks you through your first trade run: buy cargo here, fly it one jump, and sell it for a profit. It takes a few minutes and you can skip it at any point.' },
+    { id: 'stats', info: true, title: 'Your ship at a glance', target: () => $('#stats'),
+      text: '<b>Credits</b> are your money. <b>Fuel</b> limits how far you can go: each jump costs some, and spaceports refuel you. <b>Hold</b> is how much cargo fits, and <b>Hull</b> is how much damage you can take.' },
+    { id: 'market', title: 'Open the market', target: () => tabTarget('market', 'port'),
+      text: () => 'You are docked at ' + esc(S.planet) + '. Open the <b>Market</b> in the Port section to see what it buys and sells.',
+      done: () => tab === 'market' && S.docked && shown($('#panel')) },
+    { id: 'buy', title: 'Buy cheap', target: () => pickScroll('[data-act="buy"][data-com="' + S.tut.com + '"][data-n="max"]') || tabTarget('market', 'port'),
+      text: () => 'A trader at the bar tipped you off: <b>' + esc(S.tut.com) + '</b> costs about <b class="amber">' + fmt(S.tut.buy) + '</b> a ton here and sells for about <b class="amber">' + fmt(S.tut.sell) + '</b> in ' + esc(S.tut.dest) + ', one jump away. Tap <b>Max</b> on its row to fill your hold.',
+      done: () => Object.keys(S.cargo).some((c) => S.cargo[c] > 0) },
+    { id: 'map', title: 'Pick a destination', target: () => pickShown('[data-view="galaxy"]'),
+      text: 'Cargo aboard. Now open the <b>Galaxy map</b>: it shows every system you know, the lanes between them and the prices you have heard.',
+      done: () => mainView === 'galaxy' },
+    { id: 'select', title: () => 'Find ' + S.tut.dest, target: () => mapSysRect(S.tut.dest),
+      // close the phone panel and centre the map between here and the destination so both show
+      enter: () => { if (isMob()) setPanel(false); const a = SYS[S.system], d = SYS[S.tut.dest]; view.x = (a.x + d.x) / 2; view.y = (a.y + d.y) / 2; drawMap(); },
+      text: () => 'Tap <b>' + esc(S.tut.dest) + '</b> on the map. Its card shows what it pays and how far it is. Drag to pan and pinch or scroll to zoom.',
+      done: () => selected === S.tut.dest },
+    { id: 'jump', title: 'Jump', target: () => pickShown('[data-act="route"][data-sys="' + S.tut.dest + '"]'),
+      text: () => 'Tap <b>Jump</b>. Your ship takes off, flies to the jump point at the edge of the system and jumps to ' + esc(S.tut.dest) + '. It uses a little fuel and a day or two.',
+      done: () => S.system === S.tut.dest || S.route.length > 0 },
+    { id: 'fly', title: 'Under way',
+      enter: () => { if (isMob()) setPanel(false); },
+      // if the autopilot was stopped before the jump, point at Auto-nav to carry on
+      target: () => (tutStalled() ? pickShown('#navctl [data-act="autonav"]') : shown(gc) ? gc : null),
+      text: () => tutStalled() ? 'The autopilot stopped short of the jump. Press <b>Auto-nav</b> to carry on to ' + esc(S.tut.dest) + '.' :
+        'This grid is the system you are in. Every move is one turn, and sixteen turns make a day; other ships move when you do. Autopilot is flying you to the jump point. Sit back for a moment.',
+      done: () => S.system === S.tut.dest && !ap && !S.route.length },
+    { id: 'land', title: () => 'Land on ' + S.tut.planet,
+      // the Land button once the planet is targeted, else the planet on the grid, else its scanner row
+      target: () => {
+        const o = L.objs.find((q) => q.n === S.tut.planet);
+        if (!o) return null;
+        return pickShown('#acts [data-act="use"][data-id="' + o.id + '"]', '#acts [data-act="flyact"][data-id="' + o.id + '"]', '[data-act="use"][data-id="' + o.id + '"]', '[data-act="flyact"][data-what="use"][data-id="' + o.id + '"]') ||
+          gridCellRect(o.x, o.y) || (tab === 'scanner' && pickScroll('[data-act="target"][data-kind="obj"][data-id="' + o.id + '"]')) || tabTarget('scanner', 'scan');
+      },
+      text: () => 'Welcome to ' + esc(S.tut.dest) + '. Tap <b>' + esc(S.tut.planet) + '</b> on the grid or in the Scan list to target it, then <b>Fly &amp; land</b>. Double-tapping it does both. Tapping empty space flies you anywhere, and the arrow keys or WASD move one cell.',
+      done: () => S.docked && S.system === S.tut.dest },
+    { id: 'sell', title: 'Sell high', target: () => pickScroll('[data-act="sell"][data-com="' + S.tut.com + '"][data-n="all"]:not([disabled])') || pickScroll('[data-act="sell"][data-n="all"]:not([disabled])') || tabTarget('market', 'port'),
+      text: () => 'Docked at ' + esc(S.planet) + '. Open the <b>Market</b> and tap <b>All</b> on your ' + esc(S.tut.com) + ' row to sell the lot.',
+      done: () => !COM_NAMES.some((c) => S.cargo[c] > 0) },
+    { id: 'sold', info: true, title: 'Profit', target: () => $('#stats'),
+      text: () => { const p = S.credits - S.tut.c0; return p > 0 ? 'That run made you <b class="amber">' + fmt(p) + '</b> credits. Prices move with supply and with your own trades: selling a big load pushes the price down, and goods sold back where you bought them go at a loss. Keep an eye on the map.' : 'The price moved against you this time; it happens. Prices drift day to day and react to your own trades, so check the map before you buy.'; } },
+    { id: 'bar', title: 'Visit the bar', target: () => tabTarget('bar', 'port'),
+      text: 'Trading is one way to earn. The <b>Bar</b> is another: patrons there offer contracts. Open it.',
+      done: () => tab === 'bar' && shown($('#panel')) },
+    { id: 'jobs', info: true, title: 'Contracts', target: () => pickShown('#panel .feas', '#panel [data-act="accept"]', '#panel'),
+      text: 'Each offer shows the pay, the deadline and whether your ship can make it in time. Accept one whenever you like: it appears under <b>Jobs</b>, and <b>Auto-nav</b> flies it for you. Late deliveries pay half.' },
+    { id: 'end', info: true, title: 'You have the basics', last: true,
+      text: 'From here it is up to you: trade, run contracts, hunt bounties, smuggle, explore. Short tips will pop up the first time you meet a pirate, customs or other firsts. <b>How to play</b> at the top has the full guide, and <b>Menu › Settings</b> lets you replay this tutorial. Fly safe.' },
+  ];
+
+  /**
+   * First-time lessons. Each has when() (show it now?) and steps like the tutorial's, all info
+   * steps. A lesson is shown once per career, only while the tutorial isn't running.
+   */
+  const LESSONS = {
+    fight: {
+      when: () => enc && enc.type === 'pirate' && enc.bt && !enc.done,
+      steps: [
+        { title: 'Your first fight', target: () => pickShown('#modal .btfield'),
+          text: 'Pirates. The row above is the <b>range</b>: you on the left, them in their band. Accuracy falls with distance, and some weapons only reach so far. <b>Close in</b> and <b>Open distance</b> move between bands.' },
+        { title: 'Aim', target: () => pickShown('#modal .btaims'),
+          text: '<b>Aim</b> picks what your shots go for. <b>Hull</b> destroys them, <b>Weapons</b> blunts their guns, <b>Engines</b> stops them running, <b>Crew</b> thins their boarders. The percentage is your chance to hit.' },
+        { title: 'Fight or talk', target: () => pickShown('#modal [data-act="btfire"]'),
+          text: '<b>Fire</b> shoots at your aim point. <b>Disable</b> uses ion weapons to knock them out without killing, so you can board and take the ship. Outgunned? Pay them off, dump cargo, talk them down, or break away at Extreme range.' },
+      ],
+    },
+    contract: {
+      when: () => !enc && S.missions.length > 0,
+      steps: [
+        { title: 'Contract accepted', target: () => pickShown('#objbar') || tabTarget('missions', 'jobs'),
+          text: 'Your contract is tracked here: what to do next and how many days are left. <b>Auto-nav</b> flies it for you. All your contracts are under <b>Jobs</b>, coloured green on schedule, amber tight and red late.' },
+      ],
+    },
+    customs: {
+      when: () => enc && enc.type === 'customs' && !enc.done,
+      steps: [
+        { title: 'Customs', target: () => pickShown('#modal'),
+          text: 'Patrols in lawful space search ships for contraband. Submit and they take the goods and fine you; a bribe can make them look away, but failing one makes things worse. Dump illegal cargo before you arrive if you are worried.' },
+      ],
+    },
+    lowfuel: {
+      when: () => !enc && !S.docked && S.fuel < jumpFuel() * 2,
+      steps: [
+        { title: 'Low on fuel', target: () => pickShown('#stats .chip:nth-child(3)', '#stats'),
+          text: 'You have fuel for one more jump or less. Land at any spaceport to refuel before you go further. Stranded ships can call for help, but it is slow and costly.' },
+      ],
+    },
+  };
+
+  /** Start (or restart) the tutorial from the current port. Needs to be docked at a spaceport with a market. */
+  function tutStart() {
+    if (!S || !S.docked || !SYS[S.system].trade || !tutPlan()) { toast('Dock at a spaceport with a market to start the tutorial.'); return; }
+    S.tut.step = 0; S.tut.c0 = S.credits; S.tut.lesson = null;
+    closeModal(); save(); coachKey = ''; coachTick();
+  }
+
+  /** Stop the tutorial. */
+  function tutEnd() {
+    if (!S || !S.tut) return;
+    S.tut.step = -1; coachKey = ''; save(); coachTick();
+  }
+
+  /** Go to the next (dir 1) or previous (dir -1) step of whatever the card is showing. */
+  function coachStep(dir) {
+    if (tutActive()) {
+      const s = TUT[S.tut.step];
+      if (dir > 0 && s.last) { tutEnd(); toast('Tutorial complete.'); return; }
+      S.tut.step = clamp(S.tut.step + dir, 0, TUT.length - 1);
+    } else if (S.tut.lesson) {
+      const L0 = LESSONS[S.tut.lesson.id];
+      S.tut.lesson.i += dir;
+      if (S.tut.lesson.i >= L0.steps.length) S.tut.lesson = null;
+      else S.tut.lesson.i = Math.max(0, S.tut.lesson.i);
+    }
+    save(); coachKey = ''; coachTick();
+  }
+
+  /**
+   * What the coach card should show now: advances completed tutorial steps, starts a due lesson, and
+   * returns {key, step, n, of, kind} or null when there's nothing to show. Called every 200 ms.
+   */
+  function coachNow() {
+    if (!S || !S.tut || intro || S.dead) return null;
+    if (tutActive()) {
+      let s = TUT[S.tut.step];
+      while (s.done && s.done()) {                    // skip ahead past anything already done
+        S.tut.step++; save();
+        if (!tutActive()) return null;
+        s = TUT[S.tut.step];
+      }
+      if (tutEntered !== S.tut.step) { tutEntered = S.tut.step; if (s.enter) s.enter(); }
+      return { key: 't' + S.tut.step, step: s, n: S.tut.step + 1, of: TUT.length, kind: 'tut' };
+    }
+    if (S.tut.lesson) {
+      const l = LESSONS[S.tut.lesson.id];
+      if (!l || !l.when()) { S.tut.lesson = null; return null; }   // the moment passed
+      return { key: 'l' + S.tut.lesson.id + S.tut.lesson.i, step: l.steps[S.tut.lesson.i], n: S.tut.lesson.i + 1, of: l.steps.length, kind: 'lesson' };
+    }
+    if (!S.tut.tips) return null;
+    const id = Object.keys(LESSONS).find((k) => !S.tut.seen.includes(k) && LESSONS[k].when());
+    if (!id) return null;
+    S.tut.seen.push(id); S.tut.lesson = { id, i: 0 }; save();
+    return coachNow();
+  }
+
+  /** Build or refresh the coach card and move the spotlight. Runs on a timer and after clicks. */
+  function coachTick() {
+    const now = coachNow();
+    if (!coachEl) {
+      coachEl = document.createElement('div'); coachEl.className = 'coach'; coachEl.setAttribute('role', 'dialog'); coachEl.setAttribute('aria-live', 'polite');
+      spotEl = document.createElement('div'); spotEl.className = 'coachspot';
+      document.body.append(spotEl, coachEl);
+    }
+    if (!now) { coachEl.hidden = spotEl.hidden = true; coachKey = ''; return; }
+    const s = now.step, title = typeof s.title === 'function' ? s.title() : s.title, text = typeof s.text === 'function' ? s.text() : s.text;
+    const key = now.key + '|' + text;
+    if (key !== coachKey) {
+      coachKey = key;
+      const info = now.kind === 'lesson' || s.info;
+      coachEl.innerHTML = '<div class="coachhead"><b>' + esc(title) + '</b><span>' + (now.of > 1 ? now.n + ' of ' + now.of : '') + '</span></div>' +
+        '<p>' + text + '</p><div class="coachbtns">' +
+        (now.kind === 'tut' ? '<button class="btn sm ghost" data-act="tutskip">Skip tutorial</button>' : '<button class="btn sm ghost" data-act="tipsoff">No more tips</button>') +
+        '<span class="coachgap"></span>' +
+        (info && now.n > 1 ? '<button class="btn sm" data-act="coachback">Back</button>' : '') +
+        (info ? '<button class="btn sm go" data-act="coachnext">' + (s.last || (now.kind === 'lesson' && now.n === now.of) ? 'Got it' : 'Next') + '</button>' : '<span class="coachwait">Waiting for you…</span>') +
+        '</div>';
+      coachEl.hidden = false;
+      coachEl.classList.remove('in'); void coachEl.offsetWidth; if (animFull()) coachEl.classList.add('in');
+    }
+    coachPlace(s);
+  }
+
+  /**
+   * Put the spotlight on the step's target and the card beside it: below or above the target,
+   * whichever has room, clamped to the screen. With no target on screen, the card sits at the top
+   * centre (bottom on phones).
+   */
+  function coachPlace(s) {
+    let t = s.target ? s.target() : null;
+    const r = t && (t.getBoundingClientRect ? t.getBoundingClientRect() : t);
+    const vw = innerWidth, vh = innerHeight, pad = 6;
+    if (r && r.width) {
+      spotEl.hidden = false;
+      const big = r.width > vw * 0.7 && r.height > vh * 0.5;        // the whole grid: ring it, don't dim it all
+      spotEl.classList.toggle('wide', big);
+      Object.assign(spotEl.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+    } else spotEl.hidden = true;
+    const cw = Math.min(360, vw - 24), ch = coachEl.offsetHeight || 160;
+    let x, y;
+    if (r && r.width && !(r.width > vw * 0.7 && r.height > vh * 0.5)) {
+      x = clamp(r.left + r.width / 2 - cw / 2, 12, vw - cw - 12);
+      y = r.bottom + 14 + ch < vh ? r.bottom + 14 : r.top - 14 - ch > 0 ? r.top - 14 - ch : vh - ch - 12;
+      // a tall target (the market, the panel) with no room above or below: sit beside it
+      if (y + ch > r.top && y < r.bottom) x = r.left > cw + 24 ? r.left - cw - 14 : clamp(r.right + 14, 12, vw - cw - 12);
+    } else { x = (vw - cw) / 2; y = isMob() ? vh - ch - 12 : 72; }
+    Object.assign(coachEl.style, { left: x + 'px', top: clamp(y, 8, vh - ch - 8) + 'px', width: cw + 'px' });
+  }
+
+  setInterval(() => { if (S && S.tut && (tutActive() || S.tut.lesson || S.tut.tips)) coachTick(); }, 200);
+  window.addEventListener('resize', () => { coachKey = ''; });
+
+  /**
+   * First-career welcome: offers the tutorial instead of the guide. Called once by beginCareer().
+   */
+  function tutOffer() {
+    openModal('<h2>New to Void Trader?</h2><p>A short, hands-on tutorial takes you through your first trade run: buying, the galaxy map, jumping, landing and selling. About five minutes, and you can skip it any time.</p>' +
+      '<p class="note">After that, short tips explain things the first time you meet them, like pirates and customs. You can switch them off in Settings.</p>' +
+      '<div class="actions"><button class="btn go" data-act="tutstart">Start the tutorial</button><button class="btn" data-act="tutno">No thanks, show me the guide</button></div>');
+  }
+
+  /** The Tutorial box in Settings. Emits tutstart, tipsset and tipsreset. */
+  function tutorialHTML() {
+    const t = S.tut, canStart = S.docked && !!SYS[S.system].trade;
+    return '<div class="box"><b>Tutorial</b><div class="note">' + (tutActive() ? 'The tutorial is running.' : 'Replay the hands-on trade-run tutorial from any spaceport.') +
+      ' Tips explain things the first time you meet them (' + t.seen.length + ' of ' + Object.keys(LESSONS).length + ' seen).</div><div class="buy">' +
+      (tutActive() ? '<button class="btn sm" data-act="tutskip">Stop the tutorial</button>' : '<button class="btn sm" data-act="tutstart"' + (canStart ? '' : ' disabled title="Dock at a spaceport first"') + '>Start the tutorial</button>') +
+      '<button class="btn sm" data-act="tipsset">Tips: ' + (t.tips ? 'on' : 'off') + '</button>' +
+      (t.seen.length ? '<button class="btn sm" data-act="tipsreset">Show tips again</button>' : '') + '</div></div>';
+  }
 
   // ---------- New-game intro ----------
 
@@ -11287,7 +11640,7 @@
     $('#intro').hidden = true; intro = null;
     sfx('accept');
     save(); closeModal(); applyView(); centerOnShip(true);
-    if (!welcomed) { welcomed = true; helpModal(); }
+    if (!welcomed) { welcomed = true; tutOffer(); }
   }
 
   /**
@@ -12772,6 +13125,14 @@
       case 'railclose': setPanel(false); break;
       case 'ironman': S.iron = !S.iron; save(); renderPanel(); break;
       case 'railside': setRailSide(railSide === 'left' ? 'right' : 'left'); break;
+      case 'tutstart': tutStart(); break;
+      case 'tutno': closeModal(); helpModal(); break;
+      case 'tutskip': tutEnd(); toast('Tutorial stopped. Replay it from Menu › Settings.'); if (tab === 'settings') renderPanel(); break;
+      case 'coachnext': coachStep(1); break;
+      case 'coachback': coachStep(-1); break;
+      case 'tipsoff': S.tut.tips = false; S.tut.lesson = null; save(); coachTick(); toast('Tips off. Turn them back on in Settings.'); break;
+      case 'tipsset': S.tut.tips = !S.tut.tips; if (!S.tut.tips) S.tut.lesson = null; save(); renderPanel(); break;
+      case 'tipsreset': S.tut.seen = []; S.tut.tips = true; save(); renderPanel(); toast('Tips will show again.'); break;
       case 'animlvl': setAnimLevel(d.v); renderPanel(); toast('Motion: ' + animLevel + '.'); break;
       case 'btitem': useItem(d.id); break;
       case 'iuse': useItem(d.id); break;
@@ -12855,6 +13216,7 @@
         const tt = getTarget();
         if (tt) { cam.x = 0; cam.y = 0; }
         scanGo(kind, id);
+        if (isMob()) setPanel(false);                 // on a phone, show the grid so you see the flight and the Land button
         renderAll();
         break;
       }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.14.0
+
+- A hands-on tutorial for new captains. It walks you through a real first trade run: reading your ship's stats, buying cargo a trader tips you off about, finding the destination on the galaxy map, jumping, landing and selling, then a look at the bar's contracts. A spotlight shows what to press and each step waits until you've done it. Pirates leave you alone until you've sold the cargo. New careers offer it at the start, and Menu › Settings › Tutorial (or How to play) replays it from any spaceport.
+- First-time tips explain things the moment you meet them: your first pirate fight (range, aiming, your options), your first contract, your first customs stop and running low on fuel. Each shows once per career; turn them off or show them again in Settings › Tutorial.
+- On a phone, tapping something in the Scan list now closes the panel so you can watch the flight and reach the Land button.
+
 ## 1.13.0
 
 - Ships glide from cell to cell instead of jumping, yours and everyone else's, and the camera glides with you. Autopilot flies a little slower so you can see it.

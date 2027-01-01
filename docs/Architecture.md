@@ -44,6 +44,11 @@ The scripts load in that order from the bottom of `index.html`, each setting one
   `battleFx()`). None of it changes game state. The level (full, reduced, off) is stored per device
   under `voidtrader.anim` and set on `body` as `anim-full` and so on, which the Motion section at
   the end of `style.css` keys off.
+- **Tutorial.** The "Tutorial and tips" subsection of section 15 holds the steps (`TUT`) and the
+  first-time lessons (`LESSONS`). Each step names a target to spotlight and a `done()` check on game
+  state; `coachTick()` runs every 200 ms, advances finished steps and draws the card. Progress is in
+  `S.tut`. `tutCalm()` keeps pirates and ambushes away until the tutorial's cargo is sold. To add a
+  lesson, give it a `when()` and its steps; it shows once per career.
 - **Tests.** `window.__vtDebug()` exposes internals for browser tests (Playwright).
 
 Every top-level function and table in `game.js` has a doc comment, and the sections are listed in

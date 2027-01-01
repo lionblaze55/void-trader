@@ -753,3 +753,25 @@ body:not(.anim-off) .chip .bar i, body:not(.anim-off) .hp .track > div { transit
 
 /* phone panel slides already; switch that off when motion is off */
 .anim-off .mob .panelcol, .anim-off.mob .panelcol { transition: none; }
+
+/* ========== Tutorial and tips ========== */
+/* The coach card and spotlight (coachTick/coachPlace in game.js). The spotlight dims everything but
+   its target and lets clicks through, so the player presses the real control. */
+.coachspot { position: fixed; z-index: 92; pointer-events: none; border-radius: 10px; border: 2px solid var(--accent);
+  box-shadow: 0 0 0 9999px rgba(2, 4, 10, .5), 0 0 18px rgba(77, 227, 255, .55); transition: left .25s, top .25s, width .25s, height .25s; }
+.coachspot.wide { box-shadow: 0 0 18px rgba(77, 227, 255, .55); }
+.anim-full .coachspot { animation: vt-spot 1.6s ease-in-out infinite; }
+@keyframes vt-spot { 50% { border-color: #9cf0ff; box-shadow: 0 0 0 9999px rgba(2, 4, 10, .5), 0 0 28px rgba(77, 227, 255, .8); } }
+.anim-full .coachspot.wide { animation: none; }
+.coach { position: fixed; z-index: 96; background: var(--bg2); border: 1px solid var(--accent); border-radius: 10px; padding: 12px 14px 10px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .6); font-size: 14px; line-height: 1.5; transition: left .25s, top .25s; }
+.coach.in { animation: vt-rise .26s cubic-bezier(.2, .8, .2, 1); }
+.coach p { margin: 6px 0 10px; color: var(--text); }
+.coachhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.coachhead b { color: var(--accent); font-size: 15px; }
+.coachhead span { color: var(--dim); font-size: 12px; white-space: nowrap; }
+.coachbtns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.coachgap { flex: 1; }
+.coachwait { color: var(--dim); font-size: 12px; font-style: italic; }
+.anim-full .coachwait { animation: vt-wait 1.6s ease-in-out infinite; }
+@keyframes vt-wait { 50% { opacity: .45; } }
